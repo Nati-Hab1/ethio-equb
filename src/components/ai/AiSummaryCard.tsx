@@ -59,7 +59,7 @@ export default function AiSummaryCard({ scope }: { scope: Scope }) {
           </button>
         </div>
       </div>
-      <div className="card-body text-[13px] leading-relaxed text-[var(--eq-text)]" aria-live="polite">
+      <div className="card-body text-[0.8125rem] leading-relaxed text-[var(--eq-text)]" aria-live="polite">
         {state.loading && !r && (
           <div className="space-y-2" aria-label="Loading summary">
             <div className="h-3 w-full animate-pulse rounded bg-[#eeece6]" />
@@ -70,7 +70,7 @@ export default function AiSummaryCard({ scope }: { scope: Scope }) {
         {state.error && <p className="m-0 text-[var(--eq-danger)]">{state.error}</p>}
         {r && <p className="m-0 whitespace-pre-line">{r.text}</p>}
         {r && (
-          <p className="mt-3 mb-0 text-[11px] text-[var(--eq-muted)]">
+          <p className="mt-3 mb-0 text-[0.6875rem] text-[var(--eq-muted)]">
             {r.source === "ai"
               ? "Written by AI from facts the app calculated. Amounts and dates come from verified records."
               : "Generated from verified records without AI (no AI key configured or AI unavailable)."}

@@ -4,7 +4,9 @@
       "/home/nati/.nvm/versions/node/v24.22.0/bin/node",
       "/home/nati/Documents/repos/BookStore/node_modules/.bin/playwright",
       "test",
-      "--project=screenshots"
+      "--project=e2e",
+      "-g",
+      "3-step"
     ],
     "configFile": "/home/nati/Documents/repos/BookStore/playwright.config.ts",
     "rootDir": "/home/nati/Documents/repos/BookStore/tests/e2e",
@@ -77,11 +79,11 @@
         "grepInvert": null,
         "outputDir": "/home/nati/Documents/repos/BookStore/test-results",
         "repeatEach": 1,
-        "retries": 1,
+        "retries": 0,
         "metadata": {
           "actualWorkers": 1
         },
-        "name": "screenshots",
+        "name": "e2e",
         "testDir": "/home/nati/Documents/repos/BookStore/tests/e2e",
         "snapshotDir": "/home/nati/Documents/repos/BookStore/tests/e2e",
         "testIgnore": [],
@@ -94,8 +96,8 @@
           "navigationTimeout": 60000,
           "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
           "viewport": {
-            "width": 1440,
-            "height": 900
+            "width": 1280,
+            "height": 720
           },
           "screen": {
             "width": 1920,
@@ -110,7 +112,7 @@
           "setup"
         ],
         "ignoreSnapshots": false,
-        "__projectId": "screenshots"
+        "__projectId": "e2e"
       }
     ],
     "quiet": false,
@@ -161,16 +163,16 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1095,
+                  "duration": 564,
                   "errors": [],
                   "stdout": [
                     {
-                      "text": "[dotenv@17.2.2] injecting env (0) from .env.local,.env -- tip: 📡 auto-backup env with Radar: https://dotenvx.com/radar\n"
+                      "text": "[dotenv@17.2.2] injecting env (0) from .env.local,.env -- tip: ⚙️  suppress all logs with { quiet: true }\n"
                     }
                   ],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-28T20:26:07.926Z",
+                  "startTime": "2026-11-28T20:57:40.504Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -186,477 +188,43 @@
       ]
     },
     {
-      "title": "screenshots.spec.ts",
-      "file": "screenshots.spec.ts",
+      "title": "app.spec.ts",
+      "file": "app.spec.ts",
       "column": 0,
       "line": 0,
       "specs": [
         {
-          "title": "public pages",
+          "title": "organizer creates an ETB Equb through the 3-step form",
           "ok": true,
           "tags": [],
           "tests": [
             {
               "timeout": 120000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "/home/nati/Documents/repos/BookStore/tests/e2e/screenshots.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
+              "annotations": [],
               "expectedStatus": "passed",
-              "projectId": "screenshots",
-              "projectName": "screenshots",
+              "projectId": "e2e",
+              "projectName": "e2e",
               "results": [
                 {
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 25161,
+                  "duration": 10044,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-28T20:26:09.340Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "/home/nati/Documents/repos/BookStore/tests/e2e/screenshots.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
+                  "startTime": "2026-11-28T20:57:41.383Z",
+                  "annotations": [],
                   "attachments": []
                 }
               ],
               "status": "expected"
             }
           ],
-          "id": "677a4938ef65bfc6a6e5-ee582033c0113dccfd2b",
-          "file": "screenshots.spec.ts",
-          "line": 29,
-          "column": 1
-        },
-        {
-          "title": "dashboard and lists",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 120000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "/home/nati/Documents/repos/BookStore/tests/e2e/screenshots.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "screenshots",
-              "projectName": "screenshots",
-              "results": [
-                {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 26086,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-28T20:26:34.581Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "/home/nati/Documents/repos/BookStore/tests/e2e/screenshots.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "677a4938ef65bfc6a6e5-f3258312d9552ac5d195",
-          "file": "screenshots.spec.ts",
-          "line": 54,
-          "column": 1
-        },
-        {
-          "title": "create and join flows",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 120000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "/home/nati/Documents/repos/BookStore/tests/e2e/screenshots.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "screenshots",
-              "projectName": "screenshots",
-              "results": [
-                {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 12938,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-28T20:27:00.676Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "/home/nati/Documents/repos/BookStore/tests/e2e/screenshots.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "677a4938ef65bfc6a6e5-7cf48790fb4099c7295d",
-          "file": "screenshots.spec.ts",
-          "line": 71,
-          "column": 1
-        },
-        {
-          "title": "open Equb: invite + payout order",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 120000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "/home/nati/Documents/repos/BookStore/tests/e2e/screenshots.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "screenshots",
-              "projectName": "screenshots",
-              "results": [
-                {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 12387,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-28T20:27:13.623Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "/home/nati/Documents/repos/BookStore/tests/e2e/screenshots.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "677a4938ef65bfc6a6e5-bb2d33dacdd513468102",
-          "file": "screenshots.spec.ts",
-          "line": 94,
-          "column": 1
-        },
-        {
-          "title": "Solana Equb on devnet",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 120000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "/home/nati/Documents/repos/BookStore/tests/e2e/screenshots.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "screenshots",
-              "projectName": "screenshots",
-              "results": [
-                {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 17489,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-28T20:27:26.018Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "/home/nati/Documents/repos/BookStore/tests/e2e/screenshots.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "677a4938ef65bfc6a6e5-cf85063394bf02ebf619",
-          "file": "screenshots.spec.ts",
-          "line": 100,
-          "column": 1
-        },
-        {
-          "title": "ETB Equb + Chapa checkout page",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 120000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "/home/nati/Documents/repos/BookStore/tests/e2e/screenshots.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "screenshots",
-              "projectName": "screenshots",
-              "results": [
-                {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 14259,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-28T20:27:43.521Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "/home/nati/Documents/repos/BookStore/tests/e2e/screenshots.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "677a4938ef65bfc6a6e5-91a86b827373c6c77ecc",
-          "file": "screenshots.spec.ts",
-          "line": 111,
-          "column": 1
-        },
-        {
-          "title": "AI assistant",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 120000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "/home/nati/Documents/repos/BookStore/tests/e2e/screenshots.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "screenshots",
-              "projectName": "screenshots",
-              "results": [
-                {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 16983,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-28T20:27:57.792Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "/home/nati/Documents/repos/BookStore/tests/e2e/screenshots.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "677a4938ef65bfc6a6e5-f50b60c714ee2d3d2654",
-          "file": "screenshots.spec.ts",
-          "line": 121,
-          "column": 1
-        },
-        {
-          "title": "mobile app views",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 120000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "/home/nati/Documents/repos/BookStore/tests/e2e/screenshots.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "screenshots",
-              "projectName": "screenshots",
-              "results": [
-                {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 15771,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-28T20:28:14.783Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "/home/nati/Documents/repos/BookStore/tests/e2e/screenshots.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "677a4938ef65bfc6a6e5-8b71b183216baa5f9ab6",
-          "file": "screenshots.spec.ts",
-          "line": 131,
-          "column": 1
-        },
-        {
-          "title": "Solana Explorer: payout transaction (external, devnet)",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 120000,
-              "annotations": [
-                {
-                  "type": "serial",
-                  "location": {
-                    "file": "/home/nati/Documents/repos/BookStore/tests/e2e/screenshots.spec.ts",
-                    "line": 0,
-                    "column": 0
-                  }
-                }
-              ],
-              "expectedStatus": "passed",
-              "projectId": "screenshots",
-              "projectName": "screenshots",
-              "results": [
-                {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 6390,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-11-28T20:28:30.562Z",
-                  "annotations": [
-                    {
-                      "type": "serial",
-                      "location": {
-                        "file": "/home/nati/Documents/repos/BookStore/tests/e2e/screenshots.spec.ts",
-                        "line": 0,
-                        "column": 0
-                      }
-                    }
-                  ],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "677a4938ef65bfc6a6e5-dadb6b00d1205c4cf773",
-          "file": "screenshots.spec.ts",
-          "line": 146,
+          "id": "c31ff144dc4fee3acd0a-1646fcdfd72115909e0d",
+          "file": "app.spec.ts",
+          "line": 52,
           "column": 1
         }
       ]
@@ -664,9 +232,9 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-11-28T20:26:07.588Z",
-    "duration": 149450.402,
-    "expected": 10,
+    "startTime": "2026-11-28T20:57:40.216Z",
+    "duration": 11316.684000000001,
+    "expected": 2,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0

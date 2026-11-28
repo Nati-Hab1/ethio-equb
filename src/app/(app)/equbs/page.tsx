@@ -35,7 +35,7 @@ export default async function MyEqubsPage() {
             <Link key={e.id} href={`/equbs/${e.id}`} className="card block text-inherit no-underline transition-shadow hover:shadow-md">
               <div className="card-body">
                 <div className="mb-2 flex items-start justify-between gap-2">
-                  <h2 className="m-0 text-[15px] font-semibold text-[var(--eq-heading)]">{e.name}</h2>
+                  <h2 className="m-0 text-[0.9375rem] font-semibold text-[var(--eq-heading)]">{e.name}</h2>
                   <StatusBadge status={e.status} />
                 </div>
                 <div className="mb-3 flex flex-wrap gap-1.5">
@@ -43,7 +43,7 @@ export default async function MyEqubsPage() {
                   <Badge>{roleLabel[e.role]}</Badge>
                   {e.isDemo && <DemoBadge />}
                 </div>
-                <dl className="m-0 mb-3 grid grid-cols-2 gap-2 text-[12px]">
+                <dl className="m-0 mb-3 grid grid-cols-2 gap-2 text-[0.75rem]">
                   <div><dt className="text-[var(--eq-muted)]">Contribution</dt><dd className="m-0 font-medium text-[var(--eq-heading)]"><Money amount={e.contributionAmount} currency={e.currency} /></dd></div>
                   <div><dt className="text-[var(--eq-muted)]">Frequency</dt><dd className="m-0 font-medium text-[var(--eq-heading)]">{FREQUENCY_LABEL[e.frequency]}</dd></div>
                   <div><dt className="text-[var(--eq-muted)]">Your payout</dt><dd className="m-0 font-medium text-[var(--eq-heading)]">{e.myPayoutPosition ? `Round ${e.myPayoutPosition}` : "—"}</dd></div>

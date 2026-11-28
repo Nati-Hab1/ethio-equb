@@ -20,7 +20,7 @@ const toneClass: Record<Tone, string> = {
 
 export function Badge({ tone = "neutral", children }: { tone?: Tone; children: React.ReactNode }) {
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium whitespace-nowrap ${toneClass[tone]}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.6875rem] font-medium whitespace-nowrap ${toneClass[tone]}`}>
       {children}
     </span>
   );
@@ -80,9 +80,9 @@ export function StatCard({
     <div className="card">
       <div className="card-body flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="m-0 text-[12px] font-medium tracking-wide text-[var(--eq-muted)] uppercase">{label}</p>
-          <div className="mt-2 text-[22px] font-semibold text-[var(--eq-heading)] tabular">{value}</div>
-          {hint && <div className="mt-1 text-[12px] text-[var(--eq-muted)]">{hint}</div>}
+          <p className="m-0 text-[0.75rem] font-medium tracking-wide text-[var(--eq-muted)] uppercase">{label}</p>
+          <div className="mt-2 text-[1.375rem] font-semibold text-[var(--eq-heading)] tabular">{value}</div>
+          {hint && <div className="mt-1 text-[0.75rem] text-[var(--eq-muted)]">{hint}</div>}
         </div>
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--eq-primary-soft)] text-[var(--eq-primary)]">
           <Icon size={19} aria-hidden />
@@ -96,7 +96,7 @@ export function ProgressBar({ value, max, label }: { value: number; max: number;
   const pct = max > 0 ? Math.round((value / max) * 100) : 0;
   return (
     <div>
-      <div className="mb-1.5 flex justify-between text-[12px] text-[var(--eq-muted)]">
+      <div className="mb-1.5 flex justify-between text-[0.75rem] text-[var(--eq-muted)]">
         <span>{label}</span>
         <span className="tabular">
           {value}/{max}
@@ -126,7 +126,7 @@ export function EmptyState({
         <Icon size={22} aria-hidden />
       </span>
       <p className="m-0 font-medium text-[var(--eq-heading)]">{title}</p>
-      <p className="mt-1 mb-0 max-w-sm text-[13px] text-[var(--eq-muted)]">{text}</p>
+      <p className="mt-1 mb-0 max-w-sm text-[0.8125rem] text-[var(--eq-muted)]">{text}</p>
       {action && (
         <Link href={action.href} className="btn btn-primary mt-4">
           {action.label}
@@ -145,13 +145,13 @@ const insightColor = {
 };
 
 export function InsightList({ insights }: { insights: Insight[] }) {
-  if (insights.length === 0) return <p className="m-0 text-[13px] text-[var(--eq-muted)]">Nothing to report yet.</p>;
+  if (insights.length === 0) return <p className="m-0 text-[0.8125rem] text-[var(--eq-muted)]">Nothing to report yet.</p>;
   return (
     <ul className="m-0 list-none space-y-2.5 p-0">
       {insights.map((i, idx) => {
         const Icon = insightIcon[i.tone];
         return (
-          <li key={idx} className="flex gap-2.5 text-[13px] leading-relaxed text-[var(--eq-text)]">
+          <li key={idx} className="flex gap-2.5 text-[0.8125rem] leading-relaxed text-[var(--eq-text)]">
             <Icon size={16} className={`mt-0.5 shrink-0 ${insightColor[i.tone]}`} aria-hidden />
             <span>{i.text}</span>
           </li>
@@ -170,7 +170,7 @@ export function Alert({ tone = "info", children }: { tone?: "info" | "warning" |
     success: "bg-[var(--eq-success-soft)] border-[#bfdccf]",
   }[tone];
   return (
-    <div role={tone === "danger" ? "alert" : "status"} className={`flex gap-2.5 rounded-lg border px-4 py-3 text-[13px] leading-relaxed ${bg}`}>
+    <div role={tone === "danger" ? "alert" : "status"} className={`flex gap-2.5 rounded-lg border px-4 py-3 text-[0.8125rem] leading-relaxed ${bg}`}>
       <Icon size={16} className={`mt-0.5 shrink-0 ${insightColor[tone]}`} aria-hidden />
       <div className="min-w-0 text-[var(--eq-text)]">{children}</div>
     </div>

@@ -39,8 +39,8 @@ export default async function PaymentResultPage({ searchParams }: { searchParams
         <div className="card-body space-y-5">
           <div className="flex flex-col items-center text-center">
             {icon}
-            <h2 className="mt-2 mb-1 text-[18px] font-semibold text-[var(--eq-heading)]">{headline}</h2>
-            <p className="m-0 text-[13px] text-[var(--eq-muted)]">
+            <h2 className="mt-2 mb-1 text-[1.125rem] font-semibold text-[var(--eq-heading)]">{headline}</h2>
+            <p className="m-0 text-[0.8125rem] text-[var(--eq-muted)]">
               {payment.status === "success" ? "Chapa confirmed this payment and your contribution is marked paid." :
                payment.status === "pending" ? "Chapa has not confirmed this payment yet. If you completed it, check again in a moment." :
                payment.status === "duplicate" ? "This obligation was already paid. Contact your organizer for a refund of the extra payment." :
@@ -48,13 +48,13 @@ export default async function PaymentResultPage({ searchParams }: { searchParams
             </p>
             {chapaTestMode() && <div className="mt-2"><Badge tone="warning">Chapa test mode — not real money</Badge></div>}
           </div>
-          <dl className="m-0 divide-y divide-[var(--eq-border)] rounded-lg border border-[var(--eq-border)] text-[13px]">
+          <dl className="m-0 divide-y divide-[var(--eq-border)] rounded-lg border border-[var(--eq-border)] text-[0.8125rem]">
             {[
               ["Status", <StatusBadge key="s" status={payment.status} />],
               ["Amount", <Money key="a" amount={payment.amount} currency={payment.currency} />],
               ["Equb", c.equb.name],
               ["Round", c.round.roundNumber],
-              ["Our reference (tx_ref)", <span key="r" className="font-mono text-[12px]">{payment.txRef}</span>],
+              ["Our reference (tx_ref)", <span key="r" className="font-mono text-[0.75rem]">{payment.txRef}</span>],
               ["Chapa reference", payment.providerReference ?? "—"],
               ["Method", payment.paymentMethod ?? "—"],
               ["Created", formatDate(payment.createdAt, true)],

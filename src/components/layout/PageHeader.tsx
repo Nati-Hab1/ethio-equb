@@ -18,7 +18,7 @@ export default function PageHeader({
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
         {breadcrumbs.length > 0 && (
-          <nav aria-label="Breadcrumb" className="mb-1 text-[12px] text-[var(--eq-muted)]">
+          <nav aria-label="Breadcrumb" className="mb-1 text-[0.75rem] text-[var(--eq-muted)]">
             <ol className="m-0 flex list-none flex-wrap items-center gap-1.5 p-0">
               {breadcrumbs.map((c, i) => (
                 <li key={`${c.label}-${i}`} className="flex items-center gap-1.5">
@@ -35,8 +35,8 @@ export default function PageHeader({
             </ol>
           </nav>
         )}
-        <h1 className="m-0 truncate text-[22px] font-semibold tracking-tight text-[var(--eq-heading)]">{title}</h1>
-        {subtitle && <div className="mt-1 text-[13px] text-[var(--eq-muted)]">{subtitle}</div>}
+        <h1 className="m-0 truncate text-[1.375rem] font-semibold tracking-tight text-[var(--eq-heading)]">{title}</h1>
+        {subtitle && <div className="mt-1 text-[0.8125rem] text-[var(--eq-muted)]">{subtitle}</div>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>

@@ -11,7 +11,7 @@ export default function JoinEtbButton({ code }: { code: string }) {
   const [agreed, setAgreed] = useState(false);
   return (
     <div className="space-y-3">
-      <label className="flex items-start gap-2 text-[13px]">
+      <label className="flex items-start gap-2 text-[0.8125rem]">
         <input type="checkbox" className="mt-0.5 accent-[var(--eq-primary)]" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
         I have read the contribution amount, payout order and rules.
       </label>

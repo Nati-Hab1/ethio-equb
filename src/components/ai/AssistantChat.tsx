@@ -37,7 +37,7 @@ export default function AssistantChat({ model }: { model: string }) {
   };
 
   return (
-    <div className="card flex h-[calc(100vh-220px)] min-h-[480px] flex-col">
+    <div className="card flex h-[calc(100vh-220px)] min-h-[30rem] flex-col">
       <div className="card-header">
         <h2 className="card-title inline-flex items-center gap-2"><Bot size={16} /> Equb assistant</h2>
         <Badge tone="gold">AI · {model} · read-only</Badge>
@@ -45,7 +45,7 @@ export default function AssistantChat({ model }: { model: string }) {
       <div className="flex-1 space-y-4 overflow-y-auto p-5" aria-live="polite" data-testid="chat-log">
         {messages.length === 0 && (
           <div>
-            <p className="mt-0 text-[13px] text-[var(--eq-muted)]">Try one of these:</p>
+            <p className="mt-0 text-[0.8125rem] text-[var(--eq-muted)]">Try one of these:</p>
             <div className="flex flex-wrap gap-2">
               {SUGGESTIONS.map((s) => (
                 <button key={s} type="button" className="btn btn-outline btn-sm" onClick={() => send(s)}>{s}</button>
@@ -62,7 +62,7 @@ export default function AssistantChat({ model }: { model: string }) {
               {m.parts.map((part, i) => {
                 if (part.type === "text") {
                   return (
-                    <div key={i} className={`inline-block rounded-xl px-3.5 py-2.5 text-left text-[13px] leading-relaxed whitespace-pre-wrap ${m.role === "user" ? "bg-[var(--eq-navy)] text-white" : "bg-[#f4f2ec] text-[var(--eq-heading)]"}`}>
+                    <div key={i} className={`inline-block rounded-xl px-3.5 py-2.5 text-left text-[0.8125rem] leading-relaxed whitespace-pre-wrap ${m.role === "user" ? "bg-[var(--eq-navy)] text-white" : "bg-[#f4f2ec] text-[var(--eq-heading)]"}`}>
                       {part.text}
                     </div>
                   );
@@ -70,7 +70,7 @@ export default function AssistantChat({ model }: { model: string }) {
                 if (part.type.startsWith("tool-")) {
                   const name = part.type.slice(5);
                   return (
-                    <div key={i} className="flex items-center gap-1.5 text-[11px] text-[var(--eq-muted)]">
+                    <div key={i} className="flex items-center gap-1.5 text-[0.6875rem] text-[var(--eq-muted)]">
                       <Wrench size={11} aria-hidden /> {TOOL_LABEL[name] ?? name}
                     </div>
                   );
@@ -80,7 +80,7 @@ export default function AssistantChat({ model }: { model: string }) {
             </div>
           </div>
         ))}
-        {status === "submitted" && <p className="m-0 text-[12px] text-[var(--eq-muted)]">Thinking…</p>}
+        {status === "submitted" && <p className="m-0 text-[0.75rem] text-[var(--eq-muted)]">Thinking…</p>}
         {error && <p role="alert" className="field-error">The assistant could not answer: {error.message}</p>}
       </div>
       <form
@@ -94,7 +94,7 @@ export default function AssistantChat({ model }: { model: string }) {
         <input id="chat-input" className="input" value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask about your Equbs… / ስለ ዕቁብዎ ይጠይቁ…" maxLength={1000} autoComplete="off" />
         <button type="submit" className="btn btn-primary" disabled={busy || !input.trim()} aria-label="Send"><SendHorizonal size={15} /></button>
       </form>
-      <p className="m-0 px-4 pb-3 text-[11px] text-[var(--eq-muted)]">The assistant reads only your own Equb records and cannot make payments or change data. Not financial advice.</p>
+      <p className="m-0 px-4 pb-3 text-[0.6875rem] text-[var(--eq-muted)]">The assistant reads only your own Equb records and cannot make payments or change data. Not financial advice.</p>
     </div>
   );
 }

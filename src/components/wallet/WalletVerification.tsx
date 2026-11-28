@@ -49,15 +49,15 @@ export default function WalletVerification({ verifiedAddress, verifiedAt }: { ve
   return (
     <div className="space-y-4">
       {verifiedAddress ? (
-        <div className="flex items-start gap-2.5 rounded-lg bg-[var(--eq-success-soft)] px-4 py-3 text-[13px]">
+        <div className="flex items-start gap-2.5 rounded-lg bg-[var(--eq-success-soft)] px-4 py-3 text-[0.8125rem]">
           <ShieldCheck size={17} className="mt-0.5 text-[var(--eq-success)]" aria-hidden />
           <div>
             <p className="m-0 font-medium text-[var(--eq-heading)]">Verified wallet <span className="font-mono" data-testid="verified-wallet">{shortAddress(verifiedAddress, 6)}</span></p>
-            <p className="m-0 text-[12px] text-[var(--eq-muted)]">Ownership proven by signature on {formatDate(verifiedAt ? new Date(verifiedAt) : null, true)}.</p>
+            <p className="m-0 text-[0.75rem] text-[var(--eq-muted)]">Ownership proven by signature on {formatDate(verifiedAt ? new Date(verifiedAt) : null, true)}.</p>
           </div>
         </div>
       ) : (
-        <p className="m-0 text-[13px]">No verified wallet yet. You only need one to create, join or contribute to Solana Equbs.</p>
+        <p className="m-0 text-[0.8125rem]">No verified wallet yet. You only need one to create, join or contribute to Solana Equbs.</p>
       )}
       <div className="flex flex-wrap items-center gap-3">
         <WalletMultiButton />
@@ -66,7 +66,7 @@ export default function WalletVerification({ verifiedAddress, verifiedAt }: { ve
             {busy ? "Waiting for signature…" : verifiedAddress ? "Verify this wallet instead" : "Verify ownership"}
           </button>
         )}
-        {alreadyVerified && <span className="inline-flex items-center gap-1 text-[13px] text-[var(--eq-success)]"><CheckCircle2 size={15} /> Connected wallet is verified</span>}
+        {alreadyVerified && <span className="inline-flex items-center gap-1 text-[0.8125rem] text-[var(--eq-success)]"><CheckCircle2 size={15} /> Connected wallet is verified</span>}
       </div>
       {msg && <p role="status" className={msg.tone === "ok" ? "help m-0 text-[var(--eq-success)]" : "field-error m-0"}>{msg.text}</p>}
       <p className="help m-0">Equb never asks for your seed phrase or private key and never stores keys. Use a devnet wallet: in Phantom/Solflare switch the network to Devnet.</p>

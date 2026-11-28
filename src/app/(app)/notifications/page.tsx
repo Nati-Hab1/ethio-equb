@@ -35,9 +35,9 @@ export default async function NotificationsPage() {
               <li key={n.id} className={`flex gap-3 px-5 py-3.5 ${n.read ? "" : "bg-[#fbfaf6]"}`}>
                 <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${dot[n.type] ?? "bg-[var(--eq-primary)]"} ${n.read ? "opacity-30" : ""}`} aria-hidden />
                 <div className="min-w-0 flex-1">
-                  <p className="m-0 text-[13px] font-medium text-[var(--eq-heading)]">{n.title}{!n.read && <span className="sr-only"> (unread)</span>}</p>
-                  <p className="m-0 mt-0.5 text-[13px] text-[var(--eq-text)]">{n.message}</p>
-                  <p className="m-0 mt-1 text-[11px] text-[var(--eq-muted)]">{formatDate(n.createdAt, true)}{n.href && <> · <Link href={n.href} className="text-[var(--eq-primary)]">Open</Link></>}</p>
+                  <p className="m-0 text-[0.8125rem] font-medium text-[var(--eq-heading)]">{n.title}{!n.read && <span className="sr-only"> (unread)</span>}</p>
+                  <p className="m-0 mt-0.5 text-[0.8125rem] text-[var(--eq-text)]">{n.message}</p>
+                  <p className="m-0 mt-1 text-[0.6875rem] text-[var(--eq-muted)]">{formatDate(n.createdAt, true)}{n.href && <> · <Link href={n.href} className="text-[var(--eq-primary)]">Open</Link></>}</p>
                 </div>
               </li>
             ))}

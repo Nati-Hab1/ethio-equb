@@ -52,7 +52,7 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
         <div className="card lg:col-span-2">
           <div className="card-header"><h2 className="card-title">Terms</h2><Badge tone={equb.paymentModel === "solana_spl" ? "gold" : "info"}>{equb.paymentModel === "solana_spl" ? "Solana escrow · EQUSD devnet" : "Chapa · ETB"}</Badge></div>
           <div className="card-body space-y-4">
-            {equb.description && <p className="m-0 text-[13px]">{equb.description}</p>}
+            {equb.description && <p className="m-0 text-[0.8125rem]">{equb.description}</p>}
             <dl className="m-0 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {[
                 ["You contribute", <Money key="a" amount={equb.contributionAmount} currency={equb.currency} />],
@@ -61,14 +61,14 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
                 ["Members", `${active.length}/${seats}`],
               ].map(([k, v], i) => (
                 <div key={i} className="rounded-lg bg-[#faf9f6] p-3">
-                  <dt className="text-[11px] tracking-wide text-[var(--eq-muted)] uppercase">{k}</dt>
+                  <dt className="text-[0.6875rem] tracking-wide text-[var(--eq-muted)] uppercase">{k}</dt>
                   <dd className="m-0 mt-1 font-medium text-[var(--eq-heading)]">{v}</dd>
                 </div>
               ))}
             </dl>
             <div>
-              <h3 className="mb-2 text-[13px] font-semibold text-[var(--eq-heading)]">Payout order (so far)</h3>
-              <ol className="m-0 space-y-1 pl-5 text-[13px]">
+              <h3 className="mb-2 text-[0.8125rem] font-semibold text-[var(--eq-heading)]">Payout order (so far)</h3>
+              <ol className="m-0 space-y-1 pl-5 text-[0.8125rem]">
                 {schedule.map((r) => {
                   const m = active.find((x) => x.payoutPosition === r.roundNumber);
                   return (
@@ -82,11 +82,11 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
             </div>
             {equb.rules && (
               <div>
-                <h3 className="mb-1 text-[13px] font-semibold text-[var(--eq-heading)]">Group rules</h3>
-                <p className="m-0 text-[13px] whitespace-pre-line">{equb.rules}</p>
+                <h3 className="mb-1 text-[0.8125rem] font-semibold text-[var(--eq-heading)]">Group rules</h3>
+                <p className="m-0 text-[0.8125rem] whitespace-pre-line">{equb.rules}</p>
               </div>
             )}
-            <p className="m-0 text-[12px] text-[var(--eq-muted)]">Grace period for late contributions: {equb.graceDays} day(s).</p>
+            <p className="m-0 text-[0.75rem] text-[var(--eq-muted)]">Grace period for late contributions: {equb.graceDays} day(s).</p>
           </div>
         </div>
 
@@ -97,7 +97,7 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
               <Alert tone="warning">{full ? "This Equb is full." : equb.status === "pending_chain" ? "The organizer has not finished creating this Equb on Solana yet." : "This Equb has already started and is closed to new members."}</Alert>
             ) : equb.paymentModel === "chapa_etb" ? (
               <>
-                <p className="m-0 text-[13px]">You will pay each round in ETB through Chapa (telebirr, CBE Birr, cards). No crypto wallet needed.</p>
+                <p className="m-0 text-[0.8125rem]">You will pay each round in ETB through Chapa (telebirr, CBE Birr, cards). No crypto wallet needed.</p>
                 <JoinEtbButton code={equb.inviteCode} />
               </>
             ) : (

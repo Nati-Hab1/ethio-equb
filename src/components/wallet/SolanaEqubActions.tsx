@@ -86,18 +86,18 @@ export default function SolanaEqubActions(props: Props) {
       {!p.connected ? (
         <div className="flex flex-wrap items-center gap-3">
           <WalletMultiButton />
-          <span className="text-[12px] text-[var(--eq-muted)]">Connect {shortAddress(props.verifiedWallet)} to continue.</span>
+          <span className="text-[0.75rem] text-[var(--eq-muted)]">Connect {shortAddress(props.verifiedWallet)} to continue.</span>
         </div>
       ) : (
         <>
           {props.mode === "contribute" && (
-            <p className="m-0 text-[13px]">
+            <p className="m-0 text-[0.8125rem]">
               Amount: <strong>{formatMoney(BigInt(props.amount), "EQUSD")}</strong> · Wallet balance:{" "}
               <strong className={insufficient ? "text-[var(--eq-danger)]" : ""}>{bal === null ? "…" : formatMoney(bal, "EQUSD")}</strong>
             </p>
           )}
           {props.mode === "payout" && (
-            <p className="m-0 text-[13px]">The program sends the full pot to the scheduled recipient ({shortAddress(props.recipientWallet)}). You only pay the network fee.</p>
+            <p className="m-0 text-[0.8125rem]">The program sends the full pot to the scheduled recipient ({shortAddress(props.recipientWallet)}). You only pay the network fee.</p>
           )}
           <button type="button" className="btn btn-primary" onClick={run} disabled={busy || insufficient}>
             {busy ? "Working…" : LABEL[props.mode]}
@@ -107,7 +107,7 @@ export default function SolanaEqubActions(props: Props) {
       )}
       {stage !== "idle" && stage !== "error" && <p role="status" className="help m-0">{STAGE_TEXT[stage]}</p>}
       {sig && (
-        <a href={explorerTxUrl(sig)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[12px] text-[var(--eq-primary)]">
+        <a href={explorerTxUrl(sig)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[0.75rem] text-[var(--eq-primary)]">
           View on Solana Explorer <ExternalLink size={12} />
         </a>
       )}

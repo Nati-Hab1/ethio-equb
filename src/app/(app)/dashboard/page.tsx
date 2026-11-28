@@ -116,7 +116,7 @@ export default async function DashboardPage() {
         <div className="card xl:col-span-2">
           <div className="card-header">
             <h2 className="card-title">Active groups</h2>
-            <Link href="/equbs" className="text-[12px] text-[var(--eq-primary)] no-underline">
+            <Link href="/equbs" className="text-[0.75rem] text-[var(--eq-primary)] no-underline">
               View all
             </Link>
           </div>
@@ -140,7 +140,7 @@ export default async function DashboardPage() {
                       <StatusBadge status={e.status} />
                     </div>
                   </div>
-                  <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-[var(--eq-muted)]">
+                  <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-[0.75rem] text-[var(--eq-muted)]">
                     <span>
                       <Money amount={e.contributionAmount} currency={e.currency} /> · {e.frequency}
                     </span>
@@ -165,14 +165,14 @@ export default async function DashboardPage() {
           </div>
           <div className="card-body">
             {d.upcomingPayouts.length === 0 ? (
-              <p className="m-0 text-[13px] text-[var(--eq-muted)]">No scheduled payouts in active Equbs.</p>
+              <p className="m-0 text-[0.8125rem] text-[var(--eq-muted)]">No scheduled payouts in active Equbs.</p>
             ) : (
               <ul className="m-0 list-none space-y-3 p-0">
                 {d.upcomingPayouts.map((p) => (
                   <li key={p.roundId} className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="m-0 truncate font-medium text-[var(--eq-heading)]">{p.equbName}</p>
-                      <p className="m-0 text-[12px] text-[var(--eq-muted)]">
+                      <p className="m-0 text-[0.75rem] text-[var(--eq-muted)]">
                         Round {p.roundNumber} · est. {formatDate(p.dueDate)}
                       </p>
                     </div>
@@ -204,7 +204,7 @@ export default async function DashboardPage() {
         <div className="card xl:col-span-2">
           <div className="card-header">
             <h2 className="card-title">Recent transactions</h2>
-            <Link href="/transactions" className="text-[12px] text-[var(--eq-primary)] no-underline">
+            <Link href="/transactions" className="text-[0.75rem] text-[var(--eq-primary)] no-underline">
               View all
             </Link>
           </div>

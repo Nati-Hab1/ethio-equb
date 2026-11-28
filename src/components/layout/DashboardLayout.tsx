@@ -11,7 +11,7 @@ export default function DashboardLayout({ children, unreadCount }: { children: R
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const onResize = () => window.innerWidth >= 1024 && setMobileOpen(false);
+    const onResize = () => window.innerWidth >= 1280 && setMobileOpen(false);
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
@@ -40,9 +40,9 @@ export default function DashboardLayout({ children, unreadCount }: { children: R
             <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={() => setMobileOpen(false)} aria-hidden />
           </>
         )}
-        <div className="flex min-h-screen flex-col lg:ml-[248px]">
+        <div className="flex min-h-screen flex-col lg:ml-[15.5rem]">
           <Header unreadCount={unreadCount} onToggleSidebar={() => setMobileOpen((v) => !v)} />
-          <main id="main" className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-5 sm:px-6">
+          <main id="main" className="mx-auto w-full max-w-[80rem] flex-1 px-4 py-5 sm:px-6">
             {children}
           </main>
           <Footer />

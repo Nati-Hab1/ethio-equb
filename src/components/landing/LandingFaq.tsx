@@ -27,13 +27,13 @@ export default function LandingFaq() {
                 onClick={() => setOpen(isOpen ? -1 : i)}
                 aria-expanded={isOpen}
                 aria-controls={`faq-${i}`}
-                className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent px-5 py-4 text-left text-[14px] font-medium text-[var(--eq-heading)]"
+                className="flex w-full cursor-pointer items-center justify-between border-0 bg-transparent px-5 py-4 text-left text-[0.875rem] font-medium text-[var(--eq-heading)]"
               >
                 {f.q}
                 <ChevronDown size={16} className={`shrink-0 text-[var(--eq-muted)] transition-transform ${isOpen ? "rotate-180" : ""}`} aria-hidden />
               </button>
             </h3>
-            {isOpen && <div id={`faq-${i}`} className="px-5 pb-4 text-[13px] leading-relaxed text-[var(--eq-text)]">{f.a}</div>}
+            {isOpen && <div id={`faq-${i}`} className="px-5 pb-4 text-[0.8125rem] leading-relaxed text-[var(--eq-text)]">{f.a}</div>}
           </div>
         );
       })}

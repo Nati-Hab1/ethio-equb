@@ -64,9 +64,9 @@ export default function PayoutOrderEditor({
     <div>
       <ol className="m-0 list-none space-y-1.5 p-0">
         {order.map((m, i) => (
-          <li key={m.id} className="flex items-center justify-between rounded-lg border border-[var(--eq-border)] px-3 py-2 text-[13px]">
+          <li key={m.id} className="flex items-center justify-between rounded-lg border border-[var(--eq-border)] px-3 py-2 text-[0.8125rem]">
             <span>
-              <span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-[var(--eq-primary-soft)] text-[11px] font-semibold text-[var(--eq-primary)]">{i + 1}</span>
+              <span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-[var(--eq-primary-soft)] text-[0.6875rem] font-semibold text-[var(--eq-primary)]">{i + 1}</span>
               {m.name} <span className="text-[var(--eq-muted)]">— paid in round {i + 1}</span>
             </span>
             {editable && (

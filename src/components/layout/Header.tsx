@@ -13,7 +13,7 @@ export default function Header({ onToggleSidebar, unreadCount = 0 }: HeaderProps
   const { publicKey, connected } = useWallet();
   return (
     <header className="sticky top-0 z-30 border-b border-[var(--eq-border)] bg-white/95 backdrop-blur">
-      <div className="flex h-[64px] items-center justify-between gap-3 px-4 sm:px-6">
+      <div className="flex h-[4rem] items-center justify-between gap-3 px-4 sm:px-6">
         <button
           type="button"
           onClick={onToggleSidebar}
@@ -26,7 +26,7 @@ export default function Header({ onToggleSidebar, unreadCount = 0 }: HeaderProps
 
         <div className="flex items-center gap-2 sm:gap-3">
           <span
-            className="hidden items-center gap-1.5 rounded-full border border-[var(--eq-border)] px-2.5 py-1 text-[11px] font-medium text-[var(--eq-muted)] sm:inline-flex"
+            className="hidden items-center gap-1.5 rounded-full border border-[var(--eq-border)] px-2.5 py-1 text-[0.6875rem] font-medium text-[var(--eq-muted)] sm:inline-flex"
             title="Solana network used for on-chain Equbs"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-[var(--eq-gold)]" aria-hidden />
@@ -34,7 +34,7 @@ export default function Header({ onToggleSidebar, unreadCount = 0 }: HeaderProps
           </span>
           <Link
             href="/settings#wallet"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--eq-border)] px-2.5 py-1 text-[11px] font-medium text-[var(--eq-text)] no-underline hover:border-[var(--eq-primary)]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--eq-border)] px-2.5 py-1 text-[0.6875rem] font-medium text-[var(--eq-text)] no-underline hover:border-[var(--eq-primary)]"
             title={connected && publicKey ? publicKey.toBase58() : "No wallet connected"}
           >
             <span
@@ -50,7 +50,7 @@ export default function Header({ onToggleSidebar, unreadCount = 0 }: HeaderProps
           >
             <Bell size={18} />
             {unreadCount > 0 && (
-              <span className="absolute top-0.5 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--eq-danger)] px-1 text-[10px] font-semibold text-white">
+              <span className="absolute top-0.5 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--eq-danger)] px-1 text-[0.625rem] font-semibold text-white">
                 {unreadCount > 9 ? "9+" : unreadCount}
               </span>
             )}

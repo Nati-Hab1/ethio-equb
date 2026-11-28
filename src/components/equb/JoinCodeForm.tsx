@@ -24,7 +24,7 @@ export default function JoinCodeForm() {
           <label className="label" htmlFor="code">Invite code</label>
           <input
             id="code"
-            className="input text-center font-mono text-[18px] tracking-[0.3em] uppercase"
+            className="input text-center font-mono text-[1.125rem] tracking-[0.3em] uppercase"
             value={code}
             onChange={(e) => {
               setCode(e.target.value);

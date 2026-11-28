@@ -19,7 +19,7 @@ export default function InviteCard({ code }: { code: string }) {
       <div className="card-header"><h2 className="card-title">Invite members</h2></div>
       <div className="card-body space-y-3">
         <div className="flex items-center justify-between rounded-lg bg-[var(--eq-gold-soft)] px-4 py-3">
-          <span className="font-mono text-[20px] font-semibold tracking-[0.25em] text-[var(--eq-heading)]" data-testid="invite-code">{code}</span>
+          <span className="font-mono text-[1.25rem] font-semibold tracking-[0.25em] text-[var(--eq-heading)]" data-testid="invite-code">{code}</span>
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => copy("code")} aria-label="Copy invite code">
             {copied === "code" ? <Check size={14} /> : <Copy size={14} />}
           </button>

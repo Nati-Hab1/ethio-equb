@@ -30,7 +30,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ contr
         <div className="card md:col-span-3">
           <div className="card-header"><h2 className="card-title">Summary</h2>{chapaTestMode() && <Badge tone="warning">Chapa test mode — no real money</Badge>}</div>
           <div className="card-body space-y-4">
-            <dl className="m-0 space-y-2 text-[13px]">
+            <dl className="m-0 space-y-2 text-[0.8125rem]">
               {[
                 ["Equb", c.equb.name],
                 ["Round", `${c.round.roundNumber} of ${c.equb.maxMembers}`],
@@ -39,7 +39,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ contr
               ].map(([k, v], i) => (
                 <div key={i} className="flex justify-between gap-4"><dt className="text-[var(--eq-muted)]">{k}</dt><dd className="m-0 text-right font-medium text-[var(--eq-heading)]">{v}</dd></div>
               ))}
-              <div className="flex justify-between gap-4 border-t border-[var(--eq-border)] pt-3"><dt className="font-medium">Amount</dt><dd className="m-0 text-[18px] font-semibold text-[var(--eq-heading)]"><Money amount={c.amount} currency="ETB" /></dd></div>
+              <div className="flex justify-between gap-4 border-t border-[var(--eq-border)] pt-3"><dt className="font-medium">Amount</dt><dd className="m-0 text-[1.125rem] font-semibold text-[var(--eq-heading)]"><Money amount={c.amount} currency="ETB" /></dd></div>
             </dl>
             {c.status === "paid" ? (
               <Alert tone="success">This contribution is paid and verified.</Alert>
@@ -56,8 +56,8 @@ export default async function CheckoutPage({ params }: { params: Promise<{ contr
         <div className="card h-fit md:col-span-2">
           <div className="card-header"><h2 className="card-title">Payment attempts</h2></div>
           <div className="card-body">
-            {attempts.length === 0 ? <p className="m-0 text-[13px] text-[var(--eq-muted)]">No attempts yet.</p> : (
-              <ul className="m-0 list-none space-y-2 p-0 text-[12px]">
+            {attempts.length === 0 ? <p className="m-0 text-[0.8125rem] text-[var(--eq-muted)]">No attempts yet.</p> : (
+              <ul className="m-0 list-none space-y-2 p-0 text-[0.75rem]">
                 {attempts.map((p) => (
                   <li key={p.id} className="flex items-center justify-between gap-2">
                     <Link href={`/payments/result?tx_ref=${p.txRef}`} className="truncate font-mono text-[var(--eq-primary)]">{p.txRef.slice(0, 15)}…</Link>

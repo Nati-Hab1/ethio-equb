@@ -27,7 +27,7 @@ export default function ContributionChart({ data }: { data: Row[] }) {
             aria-selected={currency === c}
             type="button"
             onClick={() => setCurrency(c)}
-            className={`cursor-pointer rounded border-0 px-3 py-1 text-[12px] font-medium ${
+            className={`cursor-pointer rounded border-0 px-3 py-1 text-[0.75rem] font-medium ${
               currency === c ? "bg-[var(--eq-primary)] text-white" : "bg-transparent text-[var(--eq-muted)]"
             }`}
           >
@@ -35,9 +35,9 @@ export default function ContributionChart({ data }: { data: Row[] }) {
           </button>
         ))}
       </div>
-      <div className="h-[200px]">
+      <div className="h-[12.5rem]">
         {empty ? (
-          <div className="flex h-full items-center justify-center text-[13px] text-[var(--eq-muted)]">
+          <div className="flex h-full items-center justify-center text-[0.8125rem] text-[var(--eq-muted)]">
             No verified {currency} contributions in the last 6 months.
           </div>
         ) : (

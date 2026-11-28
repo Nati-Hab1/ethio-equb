@@ -57,7 +57,7 @@ export default function CreateEqubForm({ hasVerifiedWallet, solanaReady, chapaRe
       ))}
 
       <div className="card-header">
-        <ol className="m-0 flex list-none flex-wrap gap-2 p-0 text-[12px]" aria-label="Progress">
+        <ol className="m-0 flex list-none flex-wrap gap-2 p-0 text-[0.75rem]" aria-label="Progress">
           {STEPS.map((s, i) => (
             <li
               key={s}
@@ -74,7 +74,7 @@ export default function CreateEqubForm({ hasVerifiedWallet, solanaReady, chapaRe
 
       <div className="card-body space-y-5">
         {state.error && (
-          <div role="alert" className="rounded-lg border border-[#f1c4ba] bg-[var(--eq-danger-soft)] px-4 py-3 text-[13px] text-[var(--eq-danger)]">
+          <div role="alert" className="rounded-lg border border-[#f1c4ba] bg-[var(--eq-danger-soft)] px-4 py-3 text-[0.8125rem] text-[var(--eq-danger)]">
             {state.error}
             {Object.keys(fe).length > 0 && (
               <ul className="mt-1 mb-0 pl-4">
@@ -95,11 +95,11 @@ export default function CreateEqubForm({ hasVerifiedWallet, solanaReady, chapaRe
             </div>
             <div>
               <label className="label" htmlFor="description">Description <span className="font-normal text-[var(--eq-muted)]">(optional)</span></label>
-              <textarea id="description" className="input min-h-[80px]" value={v.description} onChange={set("description")} maxLength={500} placeholder="Who is this group for and what are you saving towards?" />
+              <textarea id="description" className="input min-h-[5rem]" value={v.description} onChange={set("description")} maxLength={500} placeholder="Who is this group for and what are you saving towards?" />
             </div>
             <div>
               <label className="label" htmlFor="rules">Group rules</label>
-              <textarea id="rules" className="input min-h-[100px]" value={v.rules} onChange={set("rules")} maxLength={2000} />
+              <textarea id="rules" className="input min-h-[6.25rem]" value={v.rules} onChange={set("rules")} maxLength={2000} />
               <p className="help">Shown to everyone before they join. Financial rules (amount, members, order) are enforced by the app, and on-chain for Solana Equbs.</p>
             </div>
           </>
@@ -123,8 +123,8 @@ export default function CreateEqubForm({ hasVerifiedWallet, solanaReady, chapaRe
                       <span className="flex items-center gap-1.5 font-medium text-[var(--eq-heading)]">
                         <o.icon size={15} aria-hidden /> {o.title}
                       </span>
-                      <span className="mt-1 block text-[12px] text-[var(--eq-muted)]">{o.text}</span>
-                      {!o.ok && <span className="mt-1 block text-[12px] text-[var(--eq-warning)]">Not configured on this server.</span>}
+                      <span className="mt-1 block text-[0.75rem] text-[var(--eq-muted)]">{o.text}</span>
+                      {!o.ok && <span className="mt-1 block text-[0.75rem] text-[var(--eq-warning)]">Not configured on this server.</span>}
                     </span>
                   </label>
                 ))}
@@ -179,7 +179,7 @@ export default function CreateEqubForm({ hasVerifiedWallet, solanaReady, chapaRe
                 ["Estimated duration", `${FREQUENCY_LABEL[v.frequency].toLowerCase()}, ${formatDate(calc.schedule[0].startDate)} – ${formatDate(calc.schedule[calc.n - 1].dueDate)}`],
               ].map(([k, val]) => (
                 <div key={k} className="rounded-lg bg-[#faf9f6] p-3">
-                  <dt className="text-[11px] tracking-wide text-[var(--eq-muted)] uppercase">{k}</dt>
+                  <dt className="text-[0.6875rem] tracking-wide text-[var(--eq-muted)] uppercase">{k}</dt>
                   <dd className="m-0 mt-1 font-medium text-[var(--eq-heading)] tabular">{val}</dd>
                 </div>
               ))}
@@ -205,11 +205,11 @@ export default function CreateEqubForm({ hasVerifiedWallet, solanaReady, chapaRe
               </div>
               <p className="help">Payout order follows join order by default. You can finalise it after members join, before starting. It is locked once the Equb starts.</p>
             </div>
-            <div className="rounded-lg border border-[var(--eq-border)] p-4 text-[13px]">
+            <div className="rounded-lg border border-[var(--eq-border)] p-4 text-[0.8125rem]">
               <p className="m-0 font-medium text-[var(--eq-heading)]">{v.name}</p>
               <p className="mt-1 mb-0 text-[var(--eq-muted)]">{v.paymentModel === "solana_spl" ? "Solana escrow · EQUSD (devnet)" : "Chapa · ETB"} · grace {v.graceDays} day(s)</p>
               {v.paymentModel === "solana_spl" && (
-                <p className="mt-2 mb-0 text-[12px] text-[var(--eq-muted)]">After creating, you will sign one transaction to create the Equb account and its escrow vault on Solana devnet.</p>
+                <p className="mt-2 mb-0 text-[0.75rem] text-[var(--eq-muted)]">After creating, you will sign one transaction to create the Equb account and its escrow vault on Solana devnet.</p>
               )}
             </div>
           </>

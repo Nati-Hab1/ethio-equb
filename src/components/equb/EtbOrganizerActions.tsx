@@ -43,8 +43,8 @@ export default function EtbOrganizerActions(props: Props) {
         run(() => recordManualPayoutAction(props.equbId, props.roundNumber, reference));
       }}
     >
-      <p className="m-0 text-[13px] font-medium text-[var(--eq-heading)]">Record ETB payout for round {props.roundNumber}</p>
-      <p className="m-0 text-[12px] text-[var(--eq-muted)]">
+      <p className="m-0 text-[0.8125rem] font-medium text-[var(--eq-heading)]">Record ETB payout for round {props.roundNumber}</p>
+      <p className="m-0 text-[0.75rem] text-[var(--eq-muted)]">
         Automated ETB payouts are not enabled in this prototype. Transfer the pot yourself (bank or telebirr), then record the
         transfer reference. Members will see it as an organizer-recorded payout, not a verified transfer.
       </p>
@@ -52,7 +52,7 @@ export default function EtbOrganizerActions(props: Props) {
         <label className="label" htmlFor="ref">Transfer reference</label>
         <input id="ref" className="input" value={reference} onChange={(e) => setReference(e.target.value)} minLength={3} maxLength={120} required />
       </div>
-      <label className="flex items-start gap-2 text-[12px]">
+      <label className="flex items-start gap-2 text-[0.75rem]">
         <input type="checkbox" className="mt-0.5 accent-[var(--eq-primary)]" checked={confirm} onChange={(e) => setConfirm(e.target.checked)} />
         I confirm I transferred the full pot to the scheduled recipient.
       </label>

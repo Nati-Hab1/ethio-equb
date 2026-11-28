@@ -43,7 +43,7 @@ export default function TransactionTable({ rows, compact = false }: { rows: Tran
                 <td className="whitespace-nowrap">{formatDate(t.createdAt, !compact)}</td>
                 <td>
                   {t.kind === "contribution" ? "Contribution" : "Payout received"}
-                  <span className="block text-[11px] text-[var(--eq-muted)]">Round {t.roundNumber}</span>
+                  <span className="block text-[0.6875rem] text-[var(--eq-muted)]">Round {t.roundNumber}</span>
                 </td>
                 <td>
                   <Link href={`/equbs/${t.equbId}`} className="text-[var(--eq-heading)] no-underline hover:text-[var(--eq-primary)]">
@@ -61,17 +61,17 @@ export default function TransactionTable({ rows, compact = false }: { rows: Tran
                 <td>
                   <Badge tone={p.tone}>{p.text}</Badge>
                   {t.paymentMethod && t.provider === "chapa" && (
-                    <span className="block text-[11px] text-[var(--eq-muted)]">{t.paymentMethod}</span>
+                    <span className="block text-[0.6875rem] text-[var(--eq-muted)]">{t.paymentMethod}</span>
                   )}
                 </td>
                 <td>
                   <StatusBadge status={t.status} />
                   {t.provider === "manual" && (
-                    <span className="block text-[11px] text-[var(--eq-muted)]">Organizer-recorded, not verified</span>
+                    <span className="block text-[0.6875rem] text-[var(--eq-muted)]">Organizer-recorded, not verified</span>
                   )}
                 </td>
                 {!compact && (
-                  <td className="text-[12px]">
+                  <td className="text-[0.75rem]">
                     {t.solanaSignature ? (
                       <a href={explorerTxUrl(t.solanaSignature)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[var(--eq-primary)]">
                         {shortAddress(t.solanaSignature, 6)} <ExternalLink size={12} aria-hidden />
