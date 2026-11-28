@@ -183,6 +183,18 @@ export default async function EqubDetailPage({
             </div>
           )}
 
+          {/* Stalled-round safety valve (Solana): contributors reclaim their own deposit after deadline + grace. */}
+          {isSolana && solanaEqub && wallet && access.isMember && currentRound && myContribution?.status === "paid" &&
+            ((equb.status === "active" && currentRound.status === "collecting" && roundOverdue) || equb.status === "cancelled") && (
+            <div className="card">
+              <div className="card-header"><h2 className="card-title">Round stalled — reclaim your deposit</h2></div>
+              <div className="card-body space-y-3">
+                <p className="m-0 text-[13px]">This round passed its deadline plus grace period without every contribution. The program lets each contributor of this round withdraw exactly their own deposit. Doing so cancels the Equb for everyone; earlier payouts are unaffected.</p>
+                <SolanaEqubActions mode="refund" equb={solanaEqub} verifiedWallet={wallet.address} />
+              </div>
+            </div>
+          )}
+
           {/* Payout schedule */}
           <div className="card">
             <div className="card-header"><h2 className="card-title">Payout schedule</h2><span className="text-[12px] text-[var(--eq-muted)]">Times in Addis Ababa (EAT)</span></div>

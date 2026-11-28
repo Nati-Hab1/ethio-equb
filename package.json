@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:solana": "./scripts/test-solana.sh",
-    "test:program": "cd anchor && NO_DNA=1 anchor test --validator legacy",
+    "test:program": "npm run anchor:build && cd anchor && NO_DNA=1 anchor test --skip-build --validator legacy",
     "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",

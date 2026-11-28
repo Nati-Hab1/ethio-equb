@@ -1,7 +1,7 @@
 # Equb Solana program (Anchor)
 
 On-chain escrow and rules engine for **Solana Equbs**. Source: [`src/lib.rs`](src/lib.rs) (single file, ~500 lines, heavily commented).
-Tests: [`../../tests/equb.test.ts`](../../tests/equb.test.ts). Results: [`docs/TEST_REPORT.md`](../../../docs/TEST_REPORT.md#solana-program-tests).
+Tests: [`../../tests/equb.test.ts`](../../tests/equb.test.ts). Results (17/17 passed): [`docs/TEST_REPORT.md`](../../../docs/TEST_REPORT.md#solana-program-tests).
 
 ## Purpose
 
@@ -69,10 +69,11 @@ and advancing in one atomic instruction makes it impossible to pay a round twice
 
 ```bash
 cd anchor
-anchor build                      # builds target/deploy/equb.so + target/idl/equb.json
-anchor test                       # local validator + deploy + vitest suite (tests/equb.test.ts)
-anchor deploy --provider.cluster devnet   # needs ~3 SOL on the deployer wallet
-npm run solana:sync-idl           # (repo root) copies IDL + types into src/lib/solana/idl
+NO_DNA=1 anchor build --arch v0              # SBPF v0 (the default v3 output is not loadable by the test validator)
+NO_DNA=1 anchor test --skip-build --validator legacy   # solana-test-validator + vitest suite (tests/equb.test.ts)
+solana program deploy target/deploy/equb.so --program-id target/deploy/equb-keypair.json -u devnet  # ~1.8 SOL rent
+npm run solana:sync-idl                     # (repo root) copies IDL + types into src/lib/solana/idl
 ```
 
-Program ID: `FFibFJ1gkF7Zpot6YvBuCYW1UyLXiSeTb3SZHp9s1sxM` (from `target/deploy/equb-keypair.json`).
+Program ID: `FFibFJ1gkF7Zpot6YvBuCYW1UyLXiSeTb3SZHp9s1sxM` (from `target/deploy/equb-keypair.json`), **deployed on devnet** 2026-11-28
+(slot 527338742, upgrade authority `BWbESPPNnkNQt9hrnjgfLY8CJBywekwphTj9vSgafGE8`). Evidence: [devnet-deploy-output.txt](../../../docs/evidence/devnet-deploy-output.txt).
