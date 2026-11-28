@@ -12,7 +12,7 @@ escrow, accessible local payments, and AI-powered financial assistance.**
 |---|---|
 | Solana program (devnet) | [`FFibFJ1gkF7Zpot6YvBuCYW1UyLXiSeTb3SZHp9s1sxM`](https://explorer.solana.com/address/FFibFJ1gkF7Zpot6YvBuCYW1UyLXiSeTb3SZHp9s1sxM?cluster=devnet) |
 | Example payout tx (devnet) | [`5Z9yt38f…5huYB`](https://explorer.solana.com/tx/5Z9yt38fgxFssW9FFef7wws3ncTteZHEq3d1r1CBkoqFveQNAhHrwijD6KdViubcQuN9QbddHM2AxWPKMMN5huYB?cluster=devnet) — all 12 demo txs in [evidence](docs/evidence/solana-demo-devnet.json) |
-| Live app | _not deployed yet_ — see [deploy steps](docs/DEMO_GUIDE.md#deploying-to-vercel) |
+| Live app | _not deployed yet_ — Render Blueprint in [`render.yaml`](render.yaml), steps in [DEMO_GUIDE](docs/DEMO_GUIDE.md#deploying-to-render) |
 | Status | Hackathon prototype · Solana devnet · Chapa test mode · **no real money** |
 
 ![Dashboard](docs/screenshots/dashboard/dashboard-overview.png)

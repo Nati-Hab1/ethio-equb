@@ -103,6 +103,23 @@ To test webhooks locally, expose the app (e.g. `cloudflared tunnel --url http://
 - **No Neon**: `npm run db:local` (PGlite server on :5433) with `DATABASE_URL=postgres://postgres@127.0.0.1:5433/postgres` and `DATABASE_POOL_MAX=1`.
 - **No AI key**: summaries fall back to labelled rule-based text.
 
+## Deploying to Render
+
+The repo includes a Blueprint, [`render.yaml`](../render.yaml): Node 24, `npm ci && npm run build`, start command
+`next start`, health check `/`, Frankfurt region, Free plan.
+
+1. Open <https://dashboard.render.com/blueprint/new?repo=https://github.com/Nati-Hab1/ethio-equb> and sign in.
+2. Render lists the `sync: false` secrets. Paste them from `.env.local`: Clerk keys, `DATABASE_URL`, Chapa keys,
+   Gemini key (optional). For `NEXT_PUBLIC_APP_URL` use `https://ethio-equb.onrender.com` (or the URL Render shows).
+3. Apply. The first build takes a few minutes.
+4. `NEXT_PUBLIC_*` values are baked in at build time: if you change one later, use **Manual Deploy → Clear build cache & deploy**.
+5. Chapa: set the webhook URL to `https://<render-url>/api/payments/chapa/webhook`. Clerk development keys work on
+   the Render domain as-is (with Clerk's "Development mode" badge); use a Clerk production instance for a custom domain.
+
+Memory measured locally: build peaks at ~3.5 GB (Render build containers are separate from the instance), and the
+running server uses ~330–370 MB, within the 512 MB Free/Starter limit. Free instances sleep after ~15 minutes
+idle; Starter avoids cold starts during judging.
+
 ## Deploying to Vercel
 
 1. Push to GitHub; import in Vercel (framework: Next.js, Node runtime).

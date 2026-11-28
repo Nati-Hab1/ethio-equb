@@ -4,9 +4,8 @@
       "/home/nati/.nvm/versions/node/v24.22.0/bin/node",
       "/home/nati/Documents/repos/BookStore/node_modules/.bin/playwright",
       "test",
-      "--project=e2e",
-      "-g",
-      "3-step"
+      "tests/e2e/zz-mem.screenshots.spec.ts",
+      "--project=screenshots"
     ],
     "configFile": "/home/nati/Documents/repos/BookStore/playwright.config.ts",
     "rootDir": "/home/nati/Documents/repos/BookStore/tests/e2e",
@@ -79,25 +78,25 @@
         "grepInvert": null,
         "outputDir": "/home/nati/Documents/repos/BookStore/test-results",
         "repeatEach": 1,
-        "retries": 0,
+        "retries": 1,
         "metadata": {
           "actualWorkers": 1
         },
-        "name": "e2e",
+        "name": "screenshots",
         "testDir": "/home/nati/Documents/repos/BookStore/tests/e2e",
         "snapshotDir": "/home/nati/Documents/repos/BookStore/tests/e2e",
         "testIgnore": [],
         "testMatch": {},
         "timeout": 120000,
         "use": {
-          "baseURL": "http://localhost:3000",
+          "baseURL": "http://localhost:3100",
           "trace": "retain-on-failure",
           "actionTimeout": 30000,
           "navigationTimeout": 60000,
           "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
           "viewport": {
-            "width": 1280,
-            "height": 720
+            "width": 1440,
+            "height": 900
           },
           "screen": {
             "width": 1920,
@@ -112,7 +111,7 @@
           "setup"
         ],
         "ignoreSnapshots": false,
-        "__projectId": "e2e"
+        "__projectId": "screenshots"
       }
     ],
     "quiet": false,
@@ -163,16 +162,16 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 564,
+                  "duration": 701,
                   "errors": [],
                   "stdout": [
                     {
-                      "text": "[dotenv@17.2.2] injecting env (0) from .env.local,.env -- tip: ⚙️  suppress all logs with { quiet: true }\n"
+                      "text": "[dotenv@17.2.2] injecting env (0) from .env.local,.env -- tip: 🔐 prevent building .env in docker: https://dotenvx.com/prebuild\n"
                     }
                   ],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-28T20:57:40.504Z",
+                  "startTime": "2026-11-28T21:30:02.231Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -188,13 +187,13 @@
       ]
     },
     {
-      "title": "app.spec.ts",
-      "file": "app.spec.ts",
+      "title": "zz-mem.screenshots.spec.ts",
+      "file": "zz-mem.screenshots.spec.ts",
       "column": 0,
       "line": 0,
       "specs": [
         {
-          "title": "organizer creates an ETB Equb through the 3-step form",
+          "title": "load pages",
           "ok": true,
           "tags": [],
           "tests": [
@@ -202,19 +201,19 @@
               "timeout": 120000,
               "annotations": [],
               "expectedStatus": "passed",
-              "projectId": "e2e",
-              "projectName": "e2e",
+              "projectId": "screenshots",
+              "projectName": "screenshots",
               "results": [
                 {
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 10044,
+                  "duration": 31242,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-28T20:57:41.383Z",
+                  "startTime": "2026-11-28T21:30:03.235Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -222,9 +221,9 @@
               "status": "expected"
             }
           ],
-          "id": "c31ff144dc4fee3acd0a-1646fcdfd72115909e0d",
-          "file": "app.spec.ts",
-          "line": 52,
+          "id": "d7bc9b9a8f2bb7ec786f-8d11a884e6b80b115a1d",
+          "file": "zz-mem.screenshots.spec.ts",
+          "line": 3,
           "column": 1
         }
       ]
@@ -232,8 +231,8 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-11-28T20:57:40.216Z",
-    "duration": 11316.684000000001,
+    "startTime": "2026-11-28T21:30:01.899Z",
+    "duration": 32795.045999999995,
     "expected": 2,
     "skipped": 0,
     "unexpected": 0,

@@ -1,0 +1,62 @@
+# Render Blueprint for Equb — https://render.com/docs/blueprint-spec
+# Secrets use `sync: false`: Render asks for them when the Blueprint is created
+# and they are never stored in git.
+services:
+  - type: web
+    name: ethio-equb
+    runtime: node
+    # Free spins down after ~15 min idle (cold start on next visit).
+    # Measured server memory: ~330 MB idle, ~370 MB under load, within 512 MB.
+    plan: free
+    region: frankfurt # closest Render region to Ethiopia
+    buildCommand: npm ci && npm run build
+    # Start Next directly (not via npm) to save ~90 MB of RAM on 512 MB instances.
+    startCommand: node_modules/.bin/next start
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_OPTIONS
+        value: --max-old-space-size=384
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+
+      # Public base URL, used for Chapa callback/return URLs.
+      # Set to the service URL Render assigns (e.g. https://ethio-equb.onrender.com).
+      - key: NEXT_PUBLIC_APP_URL
+        sync: false
+
+      # Clerk
+      - key: NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+        sync: false
+      - key: CLERK_SECRET_KEY
+        sync: false
+      - key: NEXT_PUBLIC_CLERK_SIGN_IN_URL
+        value: /sign-in
+      - key: NEXT_PUBLIC_CLERK_SIGN_UP_URL
+        value: /sign-up
+
+      # Neon (pooled connection string)
+      - key: DATABASE_URL
+        sync: false
+
+      # Chapa (test mode)
+      - key: CHAPA_SECRET_KEY
+        sync: false
+      - key: CHAPA_WEBHOOK_SECRET
+        sync: false
+
+      # Solana devnet (public values)
+      - key: NEXT_PUBLIC_SOLANA_CLUSTER
+        value: devnet
+      - key: NEXT_PUBLIC_SOLANA_RPC_URL
+        value: https://api.devnet.solana.com
+      - key: NEXT_PUBLIC_EQUB_PROGRAM_ID
+        value: FFibFJ1gkF7Zpot6YvBuCYW1UyLXiSeTb3SZHp9s1sxM
+      - key: NEXT_PUBLIC_EQUB_TOKEN_MINT
+        value: 8aXjKCRRZfvjnXccGreLddyhZaG3e6Tu6QEgJgSADSiY
+
+      # Google Gemini (free tier); leave empty to use the labelled rule-based fallback
+      - key: GOOGLE_GENERATIVE_AI_API_KEY
+        sync: false
