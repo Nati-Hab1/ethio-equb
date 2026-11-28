@@ -1,47 +1,55 @@
 @import "tailwindcss";
 
+/*
+ * Equb design tokens.
+ * Adapted from the Velzon template's token layer (--vz-*) and card primitives;
+ * palette replaced with Equb's: deep emerald (trust/savings), navy chrome,
+ * warm off-white canvas, and a restrained gold accent (the "recipient" seat).
+ */
 :root {
-  --vz-vertical-menu-bg: #405189;
-  --vz-vertical-menu-item-color: #abb9e8;
-  --vz-vertical-menu-item-hover: #ffffff;
-  --vz-vertical-menu-item-active: #ffffff;
-  --vz-vertical-menu-title: #838fb9;
-  --vz-header-bg: #ffffff;
-  --vz-body-bg: #f3f3f9;
-  --vz-card-bg: #ffffff;
-  --vz-primary: #405189;
-  --vz-secondary: #3577f1;
-  --vz-success: #0ab39c;
-  --vz-info: #299cdb;
-  --vz-warning: #f7b84b;
-  --vz-danger: #f06548;
-  --vz-dark: #212529;
-  --vz-muted: #878a99;
-  --vz-border: #e9ebec;
-  --vz-heading: #495057;
-  --vz-link: #405189;
-  --vz-soft-warning: #fef4e4;
-  --vz-soft-success: #daf4f0;
-  --vz-soft-danger: #fde8e4;
-  --vz-soft-info: #e1f0fa;
-  --vz-soft-primary: #e2e5ed;
+  --eq-primary: #0b6e4f;
+  --eq-primary-hover: #095a41;
+  --eq-primary-soft: #e5f1ec;
+  --eq-navy: #10202f;
+  --eq-navy-2: #172b3d;
+  --eq-gold: #c9952b;
+  --eq-gold-soft: #f8efdc;
+  --eq-bg: #f6f5f1;
+  --eq-card: #ffffff;
+  --eq-border: #e6e3dc;
+  --eq-heading: #18242f;
+  --eq-text: #3a4651;
+  --eq-muted: #6a7480;
+  --eq-danger: #b93a26;
+  --eq-danger-soft: #fbe9e5;
+  --eq-warning: #a8670f;
+  --eq-warning-soft: #fbf0dc;
+  --eq-info: #24628a;
+  --eq-info-soft: #e4eff6;
+  --eq-success: #0b6e4f;
+  --eq-success-soft: #e5f1ec;
+  --eq-sidebar-text: #a7b5c2;
 }
 
 @theme inline {
-  --color-vz-menu: var(--vz-vertical-menu-bg);
-  --color-vz-menu-item: var(--vz-vertical-menu-item-color);
-  --color-vz-body: var(--vz-body-bg);
-  --color-vz-card: var(--vz-card-bg);
-  --color-vz-primary: var(--vz-primary);
-  --color-vz-secondary: var(--vz-secondary);
-  --color-vz-success: var(--vz-success);
-  --color-vz-info: var(--vz-info);
-  --color-vz-warning: var(--vz-warning);
-  --color-vz-danger: var(--vz-danger);
-  --color-vz-muted: var(--vz-muted);
-  --color-vz-border: var(--vz-border);
-  --color-vz-heading: var(--vz-heading);
-  --font-sans: "Poppins", sans-serif;
+  --color-eq-primary: var(--eq-primary);
+  --color-eq-primary-hover: var(--eq-primary-hover);
+  --color-eq-primary-soft: var(--eq-primary-soft);
+  --color-eq-navy: var(--eq-navy);
+  --color-eq-gold: var(--eq-gold);
+  --color-eq-gold-soft: var(--eq-gold-soft);
+  --color-eq-bg: var(--eq-bg);
+  --color-eq-border: var(--eq-border);
+  --color-eq-heading: var(--eq-heading);
+  --color-eq-text: var(--eq-text);
+  --color-eq-muted: var(--eq-muted);
+  --color-eq-danger: var(--eq-danger);
+  --color-eq-danger-soft: var(--eq-danger-soft);
+  --color-eq-warning: var(--eq-warning);
+  --color-eq-warning-soft: var(--eq-warning-soft);
+  --color-eq-info: var(--eq-info);
+  --color-eq-info-soft: var(--eq-info-soft);
+  --font-sans: var(--font-poppins), "Poppins", system-ui, sans-serif;
 }
 
 * {
@@ -53,92 +61,196 @@ html {
 }
 
 body {
-  background: var(--vz-body-bg);
-  color: var(--vz-heading);
-  font-family: var(--font-poppins), "Poppins", sans-serif;
+  background: var(--eq-bg);
+  color: var(--eq-text);
   font-size: 0.875rem;
   margin: 0;
 }
 
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+:focus-visible {
+  outline: 2px solid var(--eq-primary);
+  outline-offset: 2px;
 }
 
-::-webkit-scrollbar-thumb {
-  background: #c1c1c1;
-  border-radius: 3px;
+.tabular {
+  font-variant-numeric: tabular-nums;
 }
 
+/* ---- Cards (Velzon primitives, Equb styling) ---- */
 .card {
-  background: var(--vz-card-bg);
-  border: 1px solid var(--vz-border);
-  border-radius: 0.25rem;
-  box-shadow: 0 1px 2px rgba(56, 65, 74, 0.15);
+  background: var(--eq-card);
+  border: 1px solid var(--eq-border);
+  border-radius: 0.625rem;
+  box-shadow: 0 1px 2px rgba(16, 32, 47, 0.04);
 }
-
 .card-header {
-  padding: 1rem 1.25rem;
-  border-bottom: 1px solid var(--vz-border);
+  padding: 0.9rem 1.25rem;
+  border-bottom: 1px solid var(--eq-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.75rem;
 }
-
 .card-title {
-  font-size: 1rem;
+  font-size: 0.95rem;
   font-weight: 600;
-  color: var(--vz-heading);
+  color: var(--eq-heading);
   margin: 0;
 }
-
 .card-body {
   padding: 1.25rem;
 }
 
-.badge-hot {
-  background: var(--vz-danger);
-  color: #fff;
-  font-size: 0.625rem;
-  padding: 0.15rem 0.35rem;
-  border-radius: 0.25rem;
+/* ---- Buttons ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 0.5rem;
+  padding: 0.55rem 1rem;
+  font-size: 0.8125rem;
   font-weight: 500;
-  margin-left: 0.35rem;
-  text-transform: uppercase;
+  line-height: 1.2;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+  white-space: nowrap;
 }
-
-.badge-new {
-  background: var(--vz-success);
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--eq-primary);
   color: #fff;
-  font-size: 0.625rem;
-  padding: 0.15rem 0.35rem;
-  border-radius: 0.25rem;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--eq-primary-hover);
+}
+.btn-outline {
+  background: #fff;
+  border-color: var(--eq-border);
+  color: var(--eq-heading);
+}
+.btn-outline:hover:not(:disabled) {
+  border-color: var(--eq-primary);
+  color: var(--eq-primary);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--eq-text);
+}
+.btn-ghost:hover:not(:disabled) {
+  background: var(--eq-primary-soft);
+}
+.btn-danger {
+  background: var(--eq-danger);
+  color: #fff;
+}
+.btn-sm {
+  padding: 0.35rem 0.7rem;
+  font-size: 0.75rem;
+}
+
+/* ---- Forms ---- */
+.label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.8125rem;
   font-weight: 500;
-  margin-left: 0.35rem;
-  text-transform: uppercase;
+  color: var(--eq-heading);
+}
+.input {
+  width: 100%;
+  border: 1px solid var(--eq-border);
+  border-radius: 0.5rem;
+  background: #fff;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.875rem;
+  color: var(--eq-heading);
+  outline: none;
+}
+.input:focus {
+  border-color: var(--eq-primary);
+  box-shadow: 0 0 0 3px var(--eq-primary-soft);
+}
+.input[aria-invalid="true"] {
+  border-color: var(--eq-danger);
+}
+.help {
+  margin-top: 0.3rem;
+  font-size: 0.75rem;
+  color: var(--eq-muted);
+}
+.field-error {
+  margin-top: 0.3rem;
+  font-size: 0.75rem;
+  color: var(--eq-danger);
 }
 
-.map-marker {
-  animation: pulse-dot 2s ease-in-out infinite;
+/* ---- Tables ---- */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+.table th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--eq-muted);
+  background: #faf9f6;
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--eq-border);
+  white-space: nowrap;
+}
+.table td {
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--eq-border);
+  color: var(--eq-text);
+  vertical-align: middle;
+}
+.table tr:last-child td {
+  border-bottom: 0;
 }
 
-@keyframes pulse-dot {
-  0%,
-  100% {
-    opacity: 1;
-    r: 4;
-  }
-  50% {
-    opacity: 0.6;
-    r: 6;
-  }
+/* ---- Progress ---- */
+.progress {
+  height: 0.5rem;
+  border-radius: 999px;
+  background: #ece9e2;
+  overflow: hidden;
+}
+.progress > span {
+  display: block;
+  height: 100%;
+  background: var(--eq-primary);
+  border-radius: 999px;
 }
 
 .sidebar-scroll::-webkit-scrollbar {
   width: 4px;
 }
-
 .sidebar-scroll::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.15);
   border-radius: 2px;
+}
+
+/* Subtle tibeb-inspired border (Ethiopian woven trim) used once on the landing hero. */
+.tibeb {
+  height: 6px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--eq-primary) 0 14px,
+    var(--eq-gold) 14px 18px,
+    var(--eq-navy) 18px 26px,
+    var(--eq-gold) 26px 30px
+  );
+}
+
+/* Wallet adapter modal: align with brand */
+.wallet-adapter-button-trigger {
+  background-color: var(--eq-primary) !important;
 }

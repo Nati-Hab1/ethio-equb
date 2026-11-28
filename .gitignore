@@ -39,3 +39,21 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+!.env.example
+
+# clerk keyless / local state
+.clerk/
+
+# solana / anchor
+anchor/target/
+anchor/.anchor/
+anchor/test-ledger/
+.anchor/
+test-ledger/
+# Demo wallet keypairs (devnet only) — NEVER commit private keys
+.demo-wallets/
+
+# playwright
+/test-results/
+/playwright-report/
+/playwright/.auth/

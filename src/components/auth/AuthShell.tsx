@@ -1,32 +1,27 @@
 import AuthBrand from "./AuthBrand";
 
-export default function AuthShell({
-  children,
-  title,
-  subtitle,
-}: {
-  children: React.ReactNode;
-  title?: string;
-  subtitle?: string;
-}) {
+/** Two-column auth layout adapted from the Velzon auth pages. Clerk renders the form. */
+export default function AuthShell({ children, title, subtitle }: { children: React.ReactNode; title: string; subtitle: string }) {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#f3f3f9] px-4 py-10">
-      <div className="mb-4 text-center">
-        <AuthBrand />
-        {title && (
-          <h5 className="m-0 mt-3 text-[15px] font-semibold text-[#495057]">
-            {title}
-          </h5>
-        )}
-        {subtitle && (
-          <p className="mt-1 mb-0 text-[13px] text-[#878a99]">{subtitle}</p>
-        )}
+    <div className="grid min-h-screen lg:grid-cols-2">
+      <div className="relative hidden flex-col justify-between overflow-hidden bg-[var(--eq-navy)] p-10 text-white lg:flex">
+        <AuthBrand light />
+        <div className="max-w-md">
+          <p className="m-0 text-[12px] tracking-[0.2em] text-[var(--eq-gold)] uppercase">ዕቁብ · Equb</p>
+          <h1 className="mt-3 mb-4 text-[34px] leading-tight font-semibold">Traditional savings. Modern trust.</h1>
+          <p className="m-0 text-[14px] leading-relaxed text-white/70">
+            Save with your people the way Ethiopians always have, with contributions held in transparent Solana escrow or paid in Birr through Chapa.
+          </p>
+        </div>
+        <p className="m-0 text-[12px] text-white/50">Hackathon prototype · Solana devnet & Chapa test mode only</p>
+        <div className="tibeb absolute right-0 bottom-0 left-0" aria-hidden />
       </div>
-      <div className="card w-full max-w-[450px]">{children}</div>
-      <p className="mt-6 mb-0 text-center text-[13px] text-[#878a99]">
-        © {new Date().getFullYear()} Velzon. Crafted with{" "}
-        <span className="text-[#f06548]">♥</span> by Themesbrand
-      </p>
+      <div className="flex flex-col items-center justify-center bg-[var(--eq-bg)] px-4 py-10">
+        <div className="mb-6 text-center lg:hidden"><AuthBrand /></div>
+        <h2 className="m-0 text-[20px] font-semibold text-[var(--eq-heading)]">{title}</h2>
+        <p className="mt-1 mb-6 text-[13px] text-[var(--eq-muted)]">{subtitle}</p>
+        {children}
+      </div>
     </div>
   );
 }

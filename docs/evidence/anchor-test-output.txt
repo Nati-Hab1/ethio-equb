@@ -1,0 +1,31 @@
+
+Found a 'test' script in the Anchor.toml. Running it as a test suite!
+
+Running test suite: "/home/nati/Documents/repos/BookStore/anchor/Anchor.toml"
+
+
+ RUN  v5.1.2 /home/nati/Documents/repos/BookStore/anchor
+
+ ✓ tests/equb.test.ts (17 tests) 82400ms
+   ✓ lifecycle: create, join, order, start (7)
+     ✓ registers members and prevents duplicate membership 821ms
+     ✓ rejects joining a full group 416ms
+     ✓ only the organizer can set payout order, and only as a permutation 414ms
+     ✓ only the organizer can start; rules freeze after start 431ms
+   ✓ contributions, escrow and payouts (9)
+     ✓ rejects a token account of the wrong mint 838ms
+     ✓ rejects vault substitution 410ms
+     ✓ moves exactly the configured amount into escrow and prevents double contribution 421ms
+     ✓ blocks payout to anyone but the scheduled recipient, and by non-members 836ms
+     ✓ any member can release the full pot to the scheduled recipient, exactly once 412ms
+     ✓ runs every round to completion; each member is paid exactly once 3345ms
+   ✓ stalled round refunds (1)
+     ✓ refunds only after deadline+grace, only to contributors, once, and blocks payout afterwards 67406ms
+
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+   Start at  22:15:33
+   Duration  82.67s (tests 100%)
+
+JSON report written to /home/nati/Documents/repos/BookStore/docs/evidence/anchor-test-results.json
+exit=0
