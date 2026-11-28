@@ -8,6 +8,7 @@ import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import { CheckCircle2, ShieldCheck } from "lucide-react";
 import { formatDate } from "@/lib/format";
 import { shortAddress } from "@/lib/solana/config";
+import WalletBalances from "./WalletBalances";
 
 /**
  * Connect (Phantom / Solflare / any Wallet Standard wallet) and prove ownership
@@ -59,6 +60,7 @@ export default function WalletVerification({ verifiedAddress, verifiedAt }: { ve
       ) : (
         <p className="m-0 text-[0.8125rem]">No verified wallet yet. You only need one to create, join or contribute to Solana Equbs.</p>
       )}
+      {verifiedAddress && <WalletBalances address={verifiedAddress} />}
       <div className="flex flex-wrap items-center gap-3">
         <WalletMultiButton />
         {connected && !alreadyVerified && (
