@@ -9,21 +9,22 @@ services:
     # Measured server memory: ~330 MB idle, ~370 MB under load, within 512 MB.
     plan: free
     region: frankfurt # closest Render region to Ethiopia
-    buildCommand: npm ci && npm run build
+    # NODE_OPTIONS is cleared for the build in case an old value lingers on the service.
+    buildCommand: npm ci && NODE_OPTIONS= npm run build
     # Start Next directly (not via npm) to save ~90 MB of RAM on 512 MB instances.
-    startCommand: node_modules/.bin/next start
+    # The heap cap is passed HERE, not via a NODE_OPTIONS env var: Render applies
+    # env vars to the build too, and `next build` needs far more than 384 MB.
+    startCommand: node --max-old-space-size=384 node_modules/next/dist/bin/next start
     healthCheckPath: /
     autoDeploy: true
     envVars:
       - key: NODE_VERSION
         value: "24"
-      - key: NODE_OPTIONS
-        value: --max-old-space-size=384
       - key: NEXT_TELEMETRY_DISABLED
         value: "1"
 
       # Public base URL, used for Chapa callback/return URLs.
-      # Set to the service URL Render assigns (e.g. https://ethio-equb.onrender.com).
+      # Set to the service URL Render assigns: https://ethio-equb-aeqb.onrender.com
       - key: NEXT_PUBLIC_APP_URL
         sync: false
 

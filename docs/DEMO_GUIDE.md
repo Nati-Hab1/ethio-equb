@@ -110,7 +110,7 @@ The repo includes a Blueprint, [`render.yaml`](../render.yaml): Node 24, `npm ci
 
 1. Open <https://dashboard.render.com/blueprint/new?repo=https://github.com/Nati-Hab1/ethio-equb> and sign in.
 2. Render lists the `sync: false` secrets. Paste them from `.env.local`: Clerk keys, `DATABASE_URL`, Chapa keys,
-   Gemini key (optional). For `NEXT_PUBLIC_APP_URL` use `https://ethio-equb.onrender.com` (or the URL Render shows).
+   Gemini key (optional). For `NEXT_PUBLIC_APP_URL` use the URL Render assigned: `https://ethio-equb-aeqb.onrender.com`.
 3. Apply. The first build takes a few minutes.
 4. `NEXT_PUBLIC_*` values are baked in at build time: if you change one later, use **Manual Deploy → Clear build cache & deploy**.
 5. Chapa: set the webhook URL to `https://<render-url>/api/payments/chapa/webhook`. Clerk development keys work on
