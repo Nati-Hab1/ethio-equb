@@ -1,0 +1,81 @@
+{
+  "cluster": "devnet",
+  "programId": "FFibFJ1gkF7Zpot6YvBuCYW1UyLXiSeTb3SZHp9s1sxM",
+  "mint": "8aXjKCRRZfvjnXccGreLddyhZaG3e6Tu6QEgJgSADSiY",
+  "steps": [
+    {
+      "name": "initialize_equb + organizer join_equb",
+      "signature": "2ButPxe855sEhMxMGifBA99kEDojxnXWJ65G8KxLB7TPcyBTyjDyar9BP7EhV4toCtZMBSKbZpMRabwkAosdCowR",
+      "explorer": "https://explorer.solana.com/tx/2ButPxe855sEhMxMGifBA99kEDojxnXWJ65G8KxLB7TPcyBTyjDyar9BP7EhV4toCtZMBSKbZpMRabwkAosdCowR?cluster=devnet"
+    },
+    {
+      "name": "join_equb (Abel Girma (demo))",
+      "signature": "4byoSoocr8KVUySSZNiz8cGzxWWV66VsQzaYNch32Xd9yZJ325GGSDLrHFEpMQr2btnGXsyghTAUdWx9pPQxzTjZ",
+      "explorer": "https://explorer.solana.com/tx/4byoSoocr8KVUySSZNiz8cGzxWWV66VsQzaYNch32Xd9yZJ325GGSDLrHFEpMQr2btnGXsyghTAUdWx9pPQxzTjZ?cluster=devnet"
+    },
+    {
+      "name": "join_equb (Meron Alemu (demo))",
+      "signature": "UTHmfdVPQPxujeqahSZZXsoRhhRyRw734AgkTFtbuabEYxE4Tx3qtTiuxyVF3hUqGqdKdEH7eUj18wMdCYqN3iB",
+      "explorer": "https://explorer.solana.com/tx/UTHmfdVPQPxujeqahSZZXsoRhhRyRw734AgkTFtbuabEYxE4Tx3qtTiuxyVF3hUqGqdKdEH7eUj18wMdCYqN3iB?cluster=devnet"
+    },
+    {
+      "name": "join_equb (Yared Bekele (demo))",
+      "signature": "3XWEQejtppb7NuS2tkaE21ER6aggXHHZZnyvhJkYNQResnRj8TX72PTbRZVu8LxvVmYAiFutrJ3e7nQorK4mxhrJ",
+      "explorer": "https://explorer.solana.com/tx/3XWEQejtppb7NuS2tkaE21ER6aggXHHZZnyvhJkYNQResnRj8TX72PTbRZVu8LxvVmYAiFutrJ3e7nQorK4mxhrJ?cluster=devnet"
+    },
+    {
+      "name": "start_equb",
+      "signature": "5MnMCzWFSogsni7VRADrp6XGa3YAs49yuRqMjUf3wtNYteww4EXa6iZh1imaLzz2G71GsHodNhJjWKPcubntBg6H",
+      "explorer": "https://explorer.solana.com/tx/5MnMCzWFSogsni7VRADrp6XGa3YAs49yuRqMjUf3wtNYteww4EXa6iZh1imaLzz2G71GsHodNhJjWKPcubntBg6H?cluster=devnet"
+    },
+    {
+      "name": "contribute round 1 (Hanna Judge)",
+      "signature": "5adsq6YS5SsBrH87b1A8UVL2TkZ3fnGV1o29nu1b5WWjno6ZzptvPvg4FxcefjKsHki9RrCPbLZj7kUjDa4P3FAv",
+      "explorer": "https://explorer.solana.com/tx/5adsq6YS5SsBrH87b1A8UVL2TkZ3fnGV1o29nu1b5WWjno6ZzptvPvg4FxcefjKsHki9RrCPbLZj7kUjDa4P3FAv?cluster=devnet"
+    },
+    {
+      "name": "contribute round 1 (Abel Girma (demo))",
+      "signature": "65VXbGpdn3HmXbeVhPvk9EW1qj8mLqpSm7w1ryMB9iMJA7uzWT5u9NTvYqiicjM6fT7VP3a6odepYdzcTAADhzAR",
+      "explorer": "https://explorer.solana.com/tx/65VXbGpdn3HmXbeVhPvk9EW1qj8mLqpSm7w1ryMB9iMJA7uzWT5u9NTvYqiicjM6fT7VP3a6odepYdzcTAADhzAR?cluster=devnet"
+    },
+    {
+      "name": "contribute round 1 (Meron Alemu (demo))",
+      "signature": "2Qop2TpedxxxteZEzycHHc81WWzRmveVjV7PybWxa6ZdjbYMcjAQZe5TgUpu5mgntUMAQryFsPbPFfT6ZKEMcEyf",
+      "explorer": "https://explorer.solana.com/tx/2Qop2TpedxxxteZEzycHHc81WWzRmveVjV7PybWxa6ZdjbYMcjAQZe5TgUpu5mgntUMAQryFsPbPFfT6ZKEMcEyf?cluster=devnet"
+    },
+    {
+      "name": "contribute round 1 (Yared Bekele (demo))",
+      "signature": "wBMbHEZkhiG53kMedLaBf7U4KRh1sEpcBZJUjmWwNRpbijky1ccXrqB9aJEd7g3i8pLeipLqA9kj3D1ygXS4JEo",
+      "explorer": "https://explorer.solana.com/tx/wBMbHEZkhiG53kMedLaBf7U4KRh1sEpcBZJUjmWwNRpbijky1ccXrqB9aJEd7g3i8pLeipLqA9kj3D1ygXS4JEo?cluster=devnet"
+    },
+    {
+      "name": "release_payout round 1 -> organizer (triggered by member 3)",
+      "signature": "5Z9yt38fgxFssW9FFef7wws3ncTteZHEq3d1r1CBkoqFveQNAhHrwijD6KdViubcQuN9QbddHM2AxWPKMMN5huYB",
+      "explorer": "https://explorer.solana.com/tx/5Z9yt38fgxFssW9FFef7wws3ncTteZHEq3d1r1CBkoqFveQNAhHrwijD6KdViubcQuN9QbddHM2AxWPKMMN5huYB?cluster=devnet"
+    },
+    {
+      "name": "contribute round 2 (Abel Girma (demo))",
+      "signature": "2WmZifCsteSCVBt4dMQaHn5kFx9RfCZRiR5XrLUFV1zF1fYL7nqsMX4zu6dmdArFY2vhMaWGjgTu51NAp9BvUjHw",
+      "explorer": "https://explorer.solana.com/tx/2WmZifCsteSCVBt4dMQaHn5kFx9RfCZRiR5XrLUFV1zF1fYL7nqsMX4zu6dmdArFY2vhMaWGjgTu51NAp9BvUjHw?cluster=devnet"
+    },
+    {
+      "name": "contribute round 2 (Yared Bekele (demo))",
+      "signature": "P9ofmYzwZ7dP8aVfvTv1ccNWBs755YCgzJWVCtzr3cZwokQ9WxvBqABx4DdNKpnyHF71ZrzBKSqvNv1tcs2dDUG",
+      "explorer": "https://explorer.solana.com/tx/P9ofmYzwZ7dP8aVfvTv1ccNWBs755YCgzJWVCtzr3cZwokQ9WxvBqABx4DdNKpnyHF71ZrzBKSqvNv1tcs2dDUG?cluster=devnet"
+    }
+  ],
+  "equbId": "779db818-4490-4e34-9c7b-6fe804c69c0e",
+  "equbPda": "7xfYwe45ZQn7YJALsjYEP9YecawgPrnyZJdUfdcDzd7L",
+  "finalSync": {
+    "status": "active",
+    "onChain": {
+      "status": "active",
+      "currentRound": 2,
+      "members": 4,
+      "contributedMask": 10
+    },
+    "processedSignatures": 12,
+    "drift": []
+  },
+  "generatedAt": "2026-11-28T20:15:55.747Z"
+}

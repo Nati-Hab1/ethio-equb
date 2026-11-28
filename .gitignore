@@ -61,3 +61,4 @@ test-ledger/
 .local-solana/
 .local-db.log
 .local-solana.log
+.next-dev.log

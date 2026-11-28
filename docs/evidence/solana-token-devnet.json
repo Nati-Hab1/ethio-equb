@@ -1,0 +1,9 @@
+{
+  "cluster": "devnet",
+  "mint": "8aXjKCRRZfvjnXccGreLddyhZaG3e6Tu6QEgJgSADSiY",
+  "decimals": 6,
+  "symbol": "EQUSD",
+  "mintAuthority": "BWbESPPNnkNQt9hrnjgfLY8CJBywekwphTj9vSgafGE8",
+  "explorer": "https://explorer.solana.com/address/8aXjKCRRZfvjnXccGreLddyhZaG3e6Tu6QEgJgSADSiY?cluster=devnet",
+  "createdAt": "2026-11-28T19:53:46.512Z"
+}

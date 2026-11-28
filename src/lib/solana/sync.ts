@@ -61,20 +61,44 @@ function vaultDelta(tx: VersionedTransactionResponse, vault: string): bigint | n
   return BigInt(post) - BigInt(pre);
 }
 
+/**
+ * Confirmed transactions are immutable, so parsed results are cached per server
+ * instance. This keeps re-syncs cheap and avoids public-RPC rate limits (429).
+ */
+const txCache = new Map<string, ChainTx | null>();
+
+async function withRpcRetry<T>(fn: () => Promise<T>, attempts = 5): Promise<T> {
+  for (let i = 0; ; i++) {
+    try {
+      return await fn();
+    } catch (e) {
+      if (i >= attempts - 1 || !/429|Too Many Requests/i.test(String((e as Error).message))) throw e;
+      await new Promise((r) => setTimeout(r, 800 * 2 ** i));
+    }
+  }
+}
+
 async function loadTx(conn: Connection, signature: string, vault: string): Promise<ChainTx | null> {
-  const tx = await conn.getTransaction(signature, { commitment: "confirmed", maxSupportedTransactionVersion: 0 });
-  if (!tx || tx.meta?.err) return null;
-  return {
+  if (txCache.has(signature)) return txCache.get(signature)!;
+  const tx = await withRpcRetry(() => conn.getTransaction(signature, { commitment: "confirmed", maxSupportedTransactionVersion: 0 }));
+  if (!tx) return null; // not yet visible: do not cache
+  if (tx.meta?.err) {
+    txCache.set(signature, null);
+    return null;
+  }
+  const parsed: ChainTx = {
     signature,
     blockTime: new Date((tx.blockTime ?? Math.floor(Date.now() / 1000)) * 1000),
     events: parseEvents(tx.meta?.logMessages ?? []),
     vaultDelta: vaultDelta(tx, vault),
   };
+  txCache.set(signature, parsed);
+  return parsed;
 }
 
 /** Reject hint signatures that are not successful txs of our program touching this Equb. */
 async function verifyHintSignature(conn: Connection, signature: string, equbPda: PublicKey) {
-  const tx = await conn.getTransaction(signature, { commitment: "confirmed", maxSupportedTransactionVersion: 0 });
+  const tx = await withRpcRetry(() => conn.getTransaction(signature, { commitment: "confirmed", maxSupportedTransactionVersion: 0 }));
   if (!tx) throw new AppError("NOT_FOUND", "Transaction not found or not yet confirmed. Try again in a few seconds.");
   if (tx.meta?.err) throw new AppError("VALIDATION", "That transaction failed on-chain.");
   const keys = tx.transaction.message.getAccountKeys({ accountKeysFromLookups: tx.meta?.loadedAddresses });
@@ -119,7 +143,7 @@ export async function syncEqubFromChain(user: User, equbId: string, hintSignatur
   if (hintSignature) await verifyHintSignature(conn, hintSignature, pda);
 
   const program = getProgram(conn);
-  const chain = await program.account.equb.fetchNullable(pda);
+  const chain = await withRpcRetry(() => program.account.equb.fetchNullable(pda));
   if (!chain) return { status: equb.status, onChain: null, processedSignatures: 0, drift: [] };
 
   // On-chain rules must match what members agreed to in the app.
@@ -131,10 +155,11 @@ export async function syncEqubFromChain(user: User, equbId: string, hintSignatur
   if (mismatch.length) throw new AppError("CONFLICT", `On-chain Equb does not match the agreed rules (${mismatch.join(", ")}).`);
 
   // Collect program transactions for this Equb, oldest first.
-  const sigInfos = await conn.getSignaturesForAddress(pda, { limit: 500 }, "confirmed");
+  const sigInfos = await withRpcRetry(() => conn.getSignaturesForAddress(pda, { limit: 500 }, "confirmed"));
   const ordered = sigInfos.filter((s) => !s.err).reverse();
   const txs: ChainTx[] = [];
   for (const s of ordered) {
+    if (!txCache.has(s.signature)) await new Promise((r) => setTimeout(r, 120)); // gentle on public RPC
     const t = await loadTx(conn, s.signature, vault.toBase58());
     if (t && t.events.length) txs.push(t);
   }

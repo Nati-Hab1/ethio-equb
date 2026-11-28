@@ -12,6 +12,9 @@
  * Members 2-4 are seeded demo users (marked "Demo data" in the UI); their
  * transactions are nevertheless real Solana transactions.
  *
+ * --resume-equb <id>: continue an existing demo Equb (re-sync, then round-2
+ *   contributions) e.g. after a public-RPC rate limit interrupted a run.
+ *
  * Writes docs/evidence/solana-demo-<cluster>.json with every signature.
  */
 import fs from "node:fs";
@@ -82,53 +85,74 @@ async function main() {
   }
   const [org, ...members] = parts;
 
-  // ---- create in app (pending_chain), then on chain
-  const equb = await createEqub(
-    org.user,
-    createEqubSchema.parse({
-      name: "Bole Devnet Circle",
-      description: "Four friends saving 25 EQUSD a week on Solana devnet. Demo Equb created by scripts/solana-demo.ts.",
-      rules: "25 EQUSD each week. Payout order fixed at start. Any member may release a fully funded round.",
-      paymentModel: "solana_spl",
-      contributionAmount: "25",
-      frequency: "weekly",
-      maxMembers: 4,
-      graceDays: 1,
-      startDate: new Date(Date.now() + 3600_000).toISOString(),
-    }),
-    org.kp.publicKey.toBase58(),
-  );
-  await db.update(schema.equbs).set({ isDemo: true }).where(eq(schema.equbs.id, equb.id));
+  const resumeIdx = process.argv.indexOf("--resume-equb");
+  const resumeId = resumeIdx > 0 ? process.argv[resumeIdx + 1] : null;
+  const evidenceFile = `docs/evidence/solana-demo-${cluster()}.json`;
   const p = program.getProgram(conn);
-  const init = await program.buildInitializeIxs(p, org.kp.publicKey, mint, {
-    seed: equb.solanaEqubSeed!.toString(), contributionAmount: equb.contributionAmount.toString(), maxMembers: 4, frequency: "weekly", graceDays: 1,
-  });
-  evidence.equbPda = init.equb.toBase58();
-  evidence.vault = program.deriveVaultPda(init.equb).toBase58();
-  const sync = (sig?: string) => syncEqubFromChain(org.user, equb.id, sig);
+  let equbId: string;
+  let equbPda: PublicKey;
+  if (resumeId) {
+    const existing = await db.query.equbs.findFirst({ where: eq(schema.equbs.id, resumeId) });
+    if (!existing?.solanaAddress) throw new Error("Equb to resume not found or not on-chain");
+    Object.assign(evidence, JSON.parse(fs.readFileSync(evidenceFile, "utf8")));
+    equbId = existing.id;
+    equbPda = new PublicKey(existing.solanaAddress);
+    const r = await syncEqubFromChain(org.user, equbId);
+    console.log(`Resumed ${equbId}: chain round ${r.onChain?.currentRound}, drift ${JSON.stringify(r.drift)}`);
+  } else {
+    // ---- create in app (pending_chain), then on chain
+    const equb = await createEqub(
+      org.user,
+      createEqubSchema.parse({
+        name: "Bole Devnet Circle",
+        description: "Four friends saving 25 EQUSD a week on Solana devnet. Demo Equb created by scripts/solana-demo.ts.",
+        rules: "25 EQUSD each week. Payout order fixed at start. Any member may release a fully funded round.",
+        paymentModel: "solana_spl",
+        contributionAmount: "25",
+        frequency: "weekly",
+        maxMembers: 4,
+        graceDays: 1,
+        startDate: new Date(Date.now() + 3600_000).toISOString(),
+      }),
+      org.kp.publicKey.toBase58(),
+    );
+    await db.update(schema.equbs).set({ isDemo: true }).where(eq(schema.equbs.id, equb.id));
+    const init = await program.buildInitializeIxs(p, org.kp.publicKey, mint, {
+      seed: equb.solanaEqubSeed!.toString(), contributionAmount: equb.contributionAmount.toString(), maxMembers: 4, frequency: "weekly", graceDays: 1,
+    });
+    evidence.equbPda = init.equb.toBase58();
+    evidence.vault = program.deriveVaultPda(init.equb).toBase58();
+    const sync = (sig?: string) => syncEqubFromChain(org.user, equb.id, sig);
 
-  let s = await send(init.ixs, org.kp); step("initialize_equb + organizer join_equb", s); await sync(s);
-  for (const m of members) { s = await send([await program.buildJoinIx(p, m.kp.publicKey, init.equb)], m.kp); step(`join_equb (${m.user.fullName})`, s); }
-  await sync();
-  s = await send([await program.buildStartIx(p, org.kp.publicKey, init.equb)], org.kp); step("start_equb", s); await sync(s);
+    let s = await send(init.ixs, org.kp); step("initialize_equb + organizer join_equb", s); await sync(s);
+    for (const m of members) { s = await send([await program.buildJoinIx(p, m.kp.publicKey, init.equb)], m.kp); step(`join_equb (${m.user.fullName})`, s); }
+    await sync();
+    s = await send([await program.buildStartIx(p, org.kp.publicKey, init.equb)], org.kp); step("start_equb", s); await sync(s);
 
-  for (const m of parts) { s = await send([await program.buildContributeIx(p, m.kp.publicKey, init.equb, mint, 0)], m.kp); step(`contribute round 1 (${m.user.fullName})`, s); }
-  await sync();
-  // Member 3 releases; organizer (position 1) receives 100 EQUSD.
-  s = await send(await program.buildReleaseIxs(p, members[1].kp.publicKey, init.equb, mint, org.kp.publicKey, 0), members[1].kp);
-  step("release_payout round 1 -> organizer (triggered by member 3)", s);
-  await sync(s);
+    for (const m of parts) { s = await send([await program.buildContributeIx(p, m.kp.publicKey, init.equb, mint, 0)], m.kp); step(`contribute round 1 (${m.user.fullName})`, s); }
+    await sync();
+    // Member 3 releases; organizer (position 1) receives 100 EQUSD.
+    s = await send(await program.buildReleaseIxs(p, members[1].kp.publicKey, init.equb, mint, org.kp.publicKey, 0), members[1].kp);
+    step("release_payout round 1 -> organizer (triggered by member 3)", s);
+    await sync(s);
 
+    equbId = equb.id;
+    equbPda = init.equb;
+    evidence.equbId = equb.id;
+    fs.mkdirSync("docs/evidence", { recursive: true });
+    fs.writeFileSync(evidenceFile, JSON.stringify(evidence, null, 2));
+  }
+  const sync = (sig?: string) => syncEqubFromChain(org.user, equbId, sig);
+  let s: string;
   // Round 2 in progress: two of four contributed.
-  for (const m of [members[0], members[2]]) { s = await send([await program.buildContributeIx(p, m.kp.publicKey, init.equb, mint, 1)], m.kp); step(`contribute round 2 (${m.user.fullName})`, s); }
+  for (const m of [members[0], members[2]]) { s = await send([await program.buildContributeIx(p, m.kp.publicKey, equbPda, mint, 1)], m.kp); step(`contribute round 2 (${m.user.fullName})`, s); }
   const final = await sync();
   evidence.finalSync = final;
-  evidence.equbId = equb.id;
   evidence.generatedAt = new Date().toISOString();
 
   fs.mkdirSync("docs/evidence", { recursive: true });
-  fs.writeFileSync(`docs/evidence/solana-demo-${cluster()}.json`, JSON.stringify(evidence, null, 2));
-  console.log(`\nEqub ${equb.id} is now in round ${final.onChain?.currentRound}. Evidence: docs/evidence/solana-demo-${cluster()}.json`);
+  fs.writeFileSync(evidenceFile, JSON.stringify(evidence, null, 2));
+  console.log(`\nEqub ${equbId} is now in round ${final.onChain?.currentRound}. Evidence: docs/evidence/solana-demo-${cluster()}.json`);
   process.exit(0);
 }
 

@@ -1,0 +1,87 @@
+Snapshot of https://hack.dev3pack.xyz/faq rendered with headless Chromium on 2026-11-28 (answers are client-rendered).
+Captured for traceability of hackathon requirements. Text is quoted verbatim from the page.
+
+##### General
+Frequently Asked Questions
+General
+Schedule
+Teams
+Project Submission
+Tracks & Prizes
+Builder Perks
+Mentors & Judges
+Rules & Code of Conduct
+After the Hackathon
+STILL STUCK?
+Our community answers fastest in Telegram.
+Join the Telegram group
+© 2026 Dev3pack. All rights reserved.
+##### Schedule
+What's the full hackathon schedule?
+The hackathon is 27 to 29 November 2026. Exact UTC session times will be in the dashboard calendar once you are accepted. Plan to submit on Sunday, 29 November.
+##### Teams
+Can I hack solo?
+Yes. Solo participation is fully allowed. You're eligible for all the same prizes and perks.
+How big can my team be?
+Teams can have a maximum of 4 members. Solo (1 person) is the minimum.
+How do I form a team?
+Three ways:
+Step 1: Create a Team at hack.dev3pack.xyz/dashboard/teams — pick a name, add a description, tag the roles you need, and choose whether to make it open.
+Step 2: Join by Code — ask a teammate for their 6-character join code.
+Step 3: Browse the Participant's Directory — find people by name, city, university, country, or background and reach out to those marked "Looking for team."
+Can I switch teams?
+Yes, but talk to your current team first. You'll need to leave your current team before joining or creating a new one.
+I'm looking for a team — what should I do?
+Toggle "Looking for team" on your profile so you show up in the Directory with a green badge. Browse Open Teams, attend team-formation sessions listed in the dashboard, or ask your local build station organizer. Worst case: hack solo — many great projects are shipped by one person.
+##### Project Submission
+What's the submission deadline?
+The hard deadline is Sunday, 29 November 2026. Exact UTC hours will be confirmed in the dashboard. After the deadline, submissions are locked and judging begins.
+Can I edit my project after creating it?
+Yes — until the deadline. You can keep editing every part of your submission right up to the Sunday, 29 November cutoff. After the deadline, submissions are locked and judging begins.
+What do I need to submit?
+The submission form has 5 steps:
+Step 1: Project — name, one-liner, optional category, contract address, hub, and description.
+Step 2: Images.
+Step 3: Links & video — demo video, repo, live link.
+Step 4: Team — confirm your team members.
+Step 5: Review & submit.
+What are the demo video requirements?
+Under 3 minutes — strict. Videos longer than 3 minutes are disqualified from prize eligibility. Show the product in action (a real demo, not a pitch deck). Host on YouTube, Loom, or any public link. Any language is welcome.
+How are projects judged?
+Two stages using Product and Technical rubrics.
+Stage 1: All submissions are scored and filtered to the top 100.
+Stage 2: The top 100 receive a deeper review, including code inspection, founder-market fit, and live demo verification.
+Key signals include eligibility compliance, product clarity, real-world impact, demo quality, deployment, repo quality, and Solana/SDK depth.
+Mainnet or devnet?
+Either works — both mainnet and devnet smart contract/program addresses are accepted.
+##### Tracks & Prizes
+What tracks are available?
+The main track is Solana — every project ships on Solana. Partner tracks and prize amounts will be announced on this site before kickoff.
+How many tracks can I apply for?
+Every project competes in the main Solana track by default. If partner tracks are added, you can opt into those that your project actually uses. Judges check qualification requirements.
+Are there regional prizes?
+Yes. Top teams are invited to the Bridge Accelerator (from 7 December) — no separate prize application needed for that path.
+Does my project have to use Solana?
+Yes, if you want to be eligible for prizes and the accelerator. A project built on Ethereum or any other non-Solana chain will be disqualified for prizes.
+##### Builder Perks
+Where can I claim my AI credits?
+Head to the Perks tab in your hackathon dashboard: hack.dev3pack.xyz/member/perks. Each perk has its own "Apply" button and step-by-step instructions. Use your hackathon-registered email when claiming — some perks verify against the participant list.
+What perks are available?
+Noah AI credits, Cursor Pro (1 year, $240) for select countries, $30 v0 credits, and Top 30 Claude Pro — top 30 finishers in the Solana track share a $2,500 pool for a free month of Claude Pro (awarded after judging).
+##### Mentors & Judges
+How do I find a mentor?
+Open the Mentors tab in your dashboard. Browse mentors by expertise, then book office hours or send a direct message. Feedback sessions during the hackathon weekend will be listed on the schedule.
+What if no mentor is available?
+Talk to SoleneGPT at solenegpt.bonfires.ai — it's an always-on AI mentor trained for hackathon-style support. Recommended fallback for code questions, design feedback, scoping advice, and unblocking yourself at 3am.
+##### Rules & Code of Conduct
+Are AI-generated code and tools allowed?
+Yes — use whatever helps you ship faster. What matters is that the project is yours, you understand it, and you can demo and explain it.
+What about plagiarism and reusing code?
+Open-source libraries and templates are fine. Forking someone else's hackathon project and submitting it as yours is not — it'll be disqualified. Pre-existing code from your own Solana projects is allowed; be transparent in the README about what was built before vs. during.
+What are the behavior expectations?
+Be respectful. Be inclusive. Help other hackers when you can. Harassment, discrimination, or toxic behavior — at build stations, in chat, or in mentor sessions — gets you removed from the hackathon and any future Dev3Pack programs.
+##### After the Hackathon
+What happens after winners are announced?
+Winners are announced after judging. Top teams are invited to the Bridge Accelerator (from 7 December). Keep building — the project, the network, and the Solana skills stay with you.
+What if my team doesn't win?
+You still keep everything you built — the project, the perks, the network — and you're eligible to apply for Dev3Pack Bridge (bridge.dev3pack.xyz) plus the student club program. A lot of careers in Web3 start with a non-winning hackathon submission.

@@ -220,12 +220,13 @@ export default function CreateEqubForm({ hasVerifiedWallet, solanaReady, chapaRe
         <button type="button" className="btn btn-outline" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0 || pending}>
           <ArrowLeft size={15} /> Back
         </button>
+        {/* Distinct keys: reusing one DOM button whose type flips to "submit" mid-click would submit the form and skip review. */}
         {step < 2 ? (
-          <button type="button" className="btn btn-primary" onClick={() => setStep((s) => s + 1)} disabled={(step === 0 && !step0Valid) || (step === 1 && !step1Valid)}>
+          <button key="next" type="button" className="btn btn-primary" onClick={() => setStep((s) => s + 1)} disabled={(step === 0 && !step0Valid) || (step === 1 && !step1Valid)}>
             Continue <ArrowRight size={15} />
           </button>
         ) : (
-          <button type="submit" className="btn btn-primary" disabled={pending}>
+          <button key="submit" type="submit" className="btn btn-primary" disabled={pending}>
             {pending ? "Creating…" : "Create Equb"}
           </button>
         )}
