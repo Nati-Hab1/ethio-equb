@@ -57,3 +57,7 @@ test-ledger/
 /test-results/
 /playwright-report/
 /playwright/.auth/
+.local-db/
+.local-solana/
+.local-db.log
+.local-solana.log

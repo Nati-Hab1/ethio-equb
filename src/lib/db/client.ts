@@ -27,7 +27,8 @@ export function getDb(): Database {
       "DATABASE_URL is not set. Copy .env.example to .env.local and add your Neon connection string.",
     );
   }
-  const pool = new Pool({ connectionString: url, max: 5 });
+  // DATABASE_POOL_MAX=1 is required for the local PGlite dev server (single-connection database).
+  const pool = new Pool({ connectionString: url, max: Number(process.env.DATABASE_POOL_MAX ?? 5) });
   globalThis.__equbDb = drizzle(pool, { schema });
   return globalThis.__equbDb;
 }

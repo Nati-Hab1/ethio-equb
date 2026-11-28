@@ -1,0 +1,9 @@
+{
+  "cluster": "localnet",
+  "mint": "GFLUJJKPPkbwiRtrwE3UG9enpLrJgFrvFwGBgoNtitaT",
+  "decimals": 6,
+  "symbol": "EQUSD",
+  "mintAuthority": "BWbESPPNnkNQt9hrnjgfLY8CJBywekwphTj9vSgafGE8",
+  "explorer": "https://explorer.solana.com/address/GFLUJJKPPkbwiRtrwE3UG9enpLrJgFrvFwGBgoNtitaT?cluster=custom&customUrl=http%3A%2F%2F127.0.0.1%3A8899",
+  "createdAt": "2026-11-28T19:23:24.643Z"
+}

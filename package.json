@@ -1,13 +1,28 @@
 {
-  "name": "bookstore",
+  "name": "equb",
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev -p 3002",
+    "dev": "next dev",
     "build": "next build",
-    "start": "next start -p 3002",
-    "restart": "fuser -k 3002/tcp 2>/dev/null || true; next build && next start -p 3002",
-    "lint": "eslint"
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:solana": "./scripts/test-solana.sh",
+    "test:program": "cd anchor && NO_DNA=1 anchor test --validator legacy",
+    "test:e2e": "playwright test",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:studio": "drizzle-kit studio",
+    "anchor:build": "cd anchor && NO_DNA=1 anchor build --arch v0",
+    "solana:sync-idl": "cp anchor/target/idl/equb.json src/lib/solana/idl/equb.json && cp anchor/target/types/equb.ts src/lib/solana/idl/equb.ts",
+    "solana:setup-token": "tsx --conditions=react-server scripts/setup-token.ts",
+    "solana:fund": "tsx --conditions=react-server scripts/fund-wallet.ts",
+    "demo:seed": "tsx --conditions=react-server scripts/seed-demo.ts",
+    "demo:solana": "tsx --conditions=react-server scripts/solana-demo.ts",
+    "screenshots": "playwright test --project=screenshots",
+    "db:local": "pglite-server --db=.local-db --port=5433"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.128",
@@ -26,8 +41,8 @@
     "lucide-react": "^1.24.0",
     "next": "^15.5.20",
     "pg": "^8.23.1",
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
     "recharts": "^3.9.2",
     "server-only": "^0.0.1",
     "tweetnacl": "^1.0.3",
@@ -36,6 +51,7 @@
   "devDependencies": {
     "@clerk/testing": "^2.3.9",
     "@electric-sql/pglite": "^0.6.1",
+    "@electric-sql/pglite-socket": "^0.3.1",
     "@eslint/eslintrc": "^3.3.6",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "^4",
@@ -52,5 +68,6 @@
     "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.1.2"
-  }
+  },
+  "description": "Equb: Ethiopian rotating savings on Solana escrow, Chapa ETB payments and AI assistance"
 }

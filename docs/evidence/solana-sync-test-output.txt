@@ -1,0 +1,24 @@
+
+ RUN  v5.1.2 /home/nati/Documents/repos/BookStore
+
+stdout | tests/solana/sync.test.ts > Solana Equb: chain -> server verification -> database > mirrors a full on-chain round and rejects forged hints
+{
+  "equbPda": "J6qJZ6hbFwqX3MevAF2Dm6NwE6iGfiKBUDVPBAWcmBvr",
+  "initSig": "5XZNGBZVfabFFWSyb86ZLA47biRgxQVe8CL2fj1Bp9ECrxDmWWrdJvKbGjkgugNCVHNitN9W4ubCWFndX4H9snMQ",
+  "contribSigs": [
+    "65KDcrYr2kHceQ3c5Wr1d6Dr8x1is4xj46bgAqpkqVfuQ6YPTA8WTFodaAnUdnw2A71sNNbKo1rVTRhxS7vgVmkd",
+    "5zZ7YyMY71DmcosFJnk1QvGYXWBYgQHcgJuwn2oPDjJZSmX8pzAyaP7WzaEnFsHd6Hb1ZHBEfF1ytKxGJav8veFC"
+  ],
+  "paySig": "N6g4muj8vJirpg9qMGUbn6jY3qz5YX6wyCS5UzC8ahxmfdKU96zhskEzv6Jk9EqyWPsq6BxX88ZDggMrjeEb1pU"
+}
+
+ ✓ tests/solana/sync.test.ts (1 test) 9334ms
+   ✓ Solana Equb: chain -> server verification -> database (1)
+     ✓ mirrors a full on-chain round and rejects forged hints 7500ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  22:19:09
+   Duration  9.96s (tests 94%, import 4%, transform 1%)
+
+JSON report written to /home/nati/Documents/repos/BookStore/docs/evidence/solana-sync-test-results.json
