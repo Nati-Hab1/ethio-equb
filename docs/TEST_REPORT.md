@@ -16,6 +16,7 @@ Machine-readable outputs are in [`docs/evidence/`](evidence/). Nothing here is e
 | Type check | `npm run typecheck` | — | 0 errors | — |
 | Lint | `npm run lint` | ESLint (next/core-web-vitals + TS) | 0 errors, 0 warnings | — |
 | Production build | `npm run build` | Next.js 15.5 | Success (all routes compiled) | see [Build](#production-build) |
+| **Live deployment (Render)** | `E2E_BASE_URL=https://ethio-equb-aeqb.onrender.com npm run test:e2e -- --project=e2e` | https://ethio-equb-aeqb.onrender.com (Render free, Frankfurt) + Clerk + Neon | **9 / 9 passed** (2026-11-29) | [playwright-results.json](evidence/playwright-results.json) |
 | Devnet deployment | `solana program deploy` | Solana devnet | Deployed | [devnet-deploy-output.txt](evidence/devnet-deploy-output.txt) |
 | Devnet end-to-end demo | `npm run demo:solana` | Solana devnet + Neon | 12 real transactions, DB/chain drift = `[]` | [solana-demo-devnet.json](evidence/solana-demo-devnet.json) |
 
@@ -95,6 +96,14 @@ File: [tests/e2e/app.spec.ts](../tests/e2e/app.spec.ts). Signs in a real Clerk d
   - payout (100 EQUSD to round-1 recipient, triggered by another member): [`5Z9yt38f…5huYB`](https://explorer.solana.com/tx/5Z9yt38fgxFssW9FFef7wws3ncTteZHEq3d1r1CBkoqFveQNAhHrwijD6KdViubcQuN9QbddHM2AxWPKMMN5huYB?cluster=devnet) — screenshot: [solana-explorer-payout-tx.png](screenshots/solana/solana-explorer-payout-tx.png)
 - Final sync: `{ status: active, onChain.currentRound: 2, members: 4, contributedMask: 10 (0b1010), drift: [] }`.
 - During the first devnet run the public RPC returned HTTP 429; the sync layer now caches immutable transactions, throttles and retries (`withRpcRetry`), and the run was resumed with `--resume-equb`. All 12 signatures are real and confirmed.
+
+## Render deployment
+
+First Render deploy failed: the Blueprint set `NODE_OPTIONS=--max-old-space-size=384` as a service env var (meant for
+the 512 MB runtime), and Render applies env vars to the build too, so `next build` hit a JS heap OOM (reproduced
+locally from a clean clone). Fixed in `af8e2df`: the cap is now only on the start command and `NODE_OPTIONS` is cleared
+for the build. Second deploy succeeded; landing 200, protected route → Clerk, APIs 401 unauthenticated, forged webhook
+401, security headers present, and the full E2E suite passed against the live URL.
 
 ## Production build
 
