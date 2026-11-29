@@ -1,24 +1,23 @@
 # Test report
 
-All results below were produced by actually running the commands on **2026-11-28** on the development machine
-(Ubuntu Linux, Node 24.22, Solana CLI/Agave 3.1.10 test validator, Anchor CLI 1.2.2, Rust stable, Chromium via Playwright 1.65).
-Machine-readable outputs are in [`docs/evidence/`](evidence/). Nothing here is estimated.
+All results below come from actually running the commands. Latest full run: **2026-11-29**, after the Solana-only
+change. Machine: Ubuntu Linux, Node 24.22, Solana CLI/Agave 3.1.10 test validator, Anchor CLI 1.2.2, Rust stable,
+Chromium via Playwright 1.65. Machine-readable outputs are in [`docs/evidence/`](evidence/). Nothing here is estimated.
 
 ## Summary
 
 | Suite | Command | Environment | Result | Evidence |
 |---|---|---|---|---|
-| Unit + integration (app) | `npm test` | Node + in-memory PGlite (real Postgres engine, real migrations) | **48 / 48 passed** | [vitest-results.json](evidence/vitest-results.json) |
+| Unit + integration (app) | `npm test` | Node + in-memory PGlite (real Postgres engine, production migrations 0000–0002) | **37 / 37 passed** | [vitest-results.json](evidence/vitest-results.json) |
 | Solana program | `npm run test:program` | `anchor test` → local `solana-test-validator` with the built program | **17 / 17 passed** | [anchor-test-output.txt](evidence/anchor-test-output.txt), [anchor-test-results.json](evidence/anchor-test-results.json) |
-| Chain → server → DB | `npm run test:solana` | local validator + PGlite | **1 / 1 passed** (11 on-chain txs, many assertions) | [solana-sync-test-output.txt](evidence/solana-sync-test-output.txt) |
-| Browser E2E | `npm run test:e2e -- --project=e2e` | Running app, **real Clerk dev instance**, **real Neon DB** | **9 / 9 passed** | [playwright-results.json](evidence/playwright-results.json) |
-| Screenshots | `npm run screenshots` | Running app, real Clerk + Neon + **Solana devnet** | 10 / 10 capture tests passed | [screenshots/](screenshots/README.md) |
-| Type check | `npm run typecheck` | — | 0 errors | — |
-| Lint | `npm run lint` | ESLint (next/core-web-vitals + TS) | 0 errors, 0 warnings | — |
-| Production build | `npm run build` | Next.js 15.5 | Success (all routes compiled) | see [Build](#production-build) |
-| **Live deployment (Render)** | `E2E_BASE_URL=https://ethio-equb-aeqb.onrender.com npm run test:e2e -- --project=e2e` | https://ethio-equb-aeqb.onrender.com (Render free, Frankfurt) + Clerk + Neon | **9 / 9 passed** (2026-11-29) | [playwright-results.json](evidence/playwright-results.json) |
+| Chain → server → DB | `npm run test:solana` | local validator + PGlite | **1 / 1 passed** (11 on-chain txs, many assertions) | [solana-sync-test-results.json](evidence/solana-sync-test-results.json) |
+| Browser E2E — **live site** | `E2E_BASE_URL=https://ethio-equb-aeqb.onrender.com npx playwright test --project=e2e` | Render deployment + Clerk dev instance + Neon + Solana devnet + **real Gemini** | **10 / 10 passed** (+ setup) | [playwright-results.json](evidence/playwright-results.json) |
+| Screenshots | `npm run screenshots` | Running app, real Clerk + Neon + devnet + Gemini | 9 / 9 capture tests passed | [screenshots/](screenshots/README.md) |
+| Type check / lint | `npm run typecheck` / `npm run lint` | — | 0 errors / 0 warnings | — |
+| Production build | `npm run build` | Next.js 15.5 | Success | — |
 | Devnet deployment | `solana program deploy` | Solana devnet | Deployed | [devnet-deploy-output.txt](evidence/devnet-deploy-output.txt) |
 | Devnet end-to-end demo | `npm run demo:solana` | Solana devnet + Neon | 12 real transactions, DB/chain drift = `[]` | [solana-demo-devnet.json](evidence/solana-demo-devnet.json) |
+| Manual browser run | Phantom wallets, live site | project owner | a full Equb ("112 Equb") completed end to end | DB record (status `completed`) |
 
 ## Solana program tests
 
@@ -31,8 +30,8 @@ File: [`anchor/tests/equb.test.ts`](../anchor/tests/equb.test.ts) · Program: [`
 | registers members, prevents duplicate membership | one slot per wallet | `AlreadyMember` |
 | cannot start before full | start precondition | `NotFull` |
 | rejects joining a full group | capacity | `EqubFull` |
-| only organizer sets payout order, permutation only | authorization + order integrity | `Unauthorized`, `InvalidPayoutOrder` (duplicate, outsider) |
-| only organizer can start; rules freeze after start | rules locked | `Unauthorized`, `NotOpen` (reorder, join, restart) |
+| only organizer sets payout order, permutation only | authorization + order integrity | `Unauthorized`, `InvalidPayoutOrder` |
+| only organizer can start; rules freeze after start | rules locked | `Unauthorized`, `NotOpen` |
 | rejects contributions from non-members | membership | `NotMember` |
 | rejects contributions for the wrong round | round binding | `WrongRound` |
 | rejects a token account of the wrong mint | mint validation | `WrongMint`, `ConstraintTokenMint` |
@@ -40,84 +39,88 @@ File: [`anchor/tests/equb.test.ts`](../anchor/tests/equb.test.ts) · Program: [`
 | exact amount into escrow, no double contribution | amount from state; once per round | `AlreadyContributed` |
 | blocks payout before every member contributed | eligibility | `RoundIncomplete` |
 | blocks payout to wrong recipient / by non-members | recipient cannot be substituted | `WrongRecipient`, `NotMember` |
-| any member releases full pot exactly once | pot = 3 × amount to scheduled recipient; vault emptied; round advances | replay → `WrongRound` |
-| runs every round to completion | each member paid exactly once; net balances checked | contribute after completion → `NotActive` |
-| stalled round refunds (waits 63 s on validator clock) | refund only after deadline+grace; only to contributors; once; payout blocked after | `RefundNotAvailable`, `AlreadyRefunded`, `NothingToRefund`, `NotActive` |
+| any member releases full pot exactly once | pot to scheduled recipient; vault emptied; round advances | replay → `WrongRound` |
+| runs every round to completion | each member paid exactly once; net balances checked | after completion → `NotActive` |
+| stalled round refunds (63 s on the validator clock) | refund only after deadline+grace; only contributors; once; payout blocked after | `RefundNotAvailable`, `AlreadyRefunded`, `NothingToRefund`, `NotActive` |
 
 ## Chain → server → database integration
 
-File: [`tests/solana/sync.test.ts`](../tests/solana/sync.test.ts) (runs via [`scripts/test-solana.sh`](../scripts/test-solana.sh)).
-A 3-member Equb is created through the app service, then driven entirely by real program transactions; after each step
-`syncEqubFromChain` ([`src/lib/solana/sync.ts`](../src/lib/solana/sync.ts)) mirrors state into Postgres. Asserted:
+File: [`tests/solana/sync.test.ts`](../tests/solana/sync.test.ts). A 3-member Equb is created through the app service,
+then driven entirely by real program transactions; after each step `syncEqubFromChain`
+([`src/lib/solana/sync.ts`](../src/lib/solana/sync.ts)) mirrors state into Postgres. Asserted: `pending_chain → open`
+only after a confirmed `initialize_equb` whose config matches the DB row; a **forged hint** (a real but unrelated
+transaction) is rejected; members and payout order mirror the chain; the round stays `collecting` at 2/3 and becomes
+`payout_ready` at 3/3; the vault holds the pot; after `release_payout` the recipient's balance grows by exactly the pot,
+the payout row stores the signature, DB round = chain round, drift = `[]`; re-sync is idempotent.
 
-- `pending_chain → open` only after `initialize_equb` is confirmed and the on-chain config matches the DB row.
-- **Forged hint rejected**: a real, successful SystemProgram transfer submitted as a "contribution" signature fails with *"does not belong to this Equb"*.
-- Members and payout positions mirror the on-chain `members` vector.
-- With 2/3 contributions the DB round stays `collecting`; after the 3rd it becomes `payout_ready`; vault holds 75 EQUSD.
-- After `release_payout`, the recipient's token balance grew by exactly the pot, the DB payout row stores the signature, DB round = chain round, drift = `[]`.
-- Re-syncing is idempotent (3 payments, 1 payout — no duplicates).
-
-## App unit + integration tests (48)
+## App unit + integration tests (37)
 
 | File | Count | What it covers |
 |---|---|---|
-| [tests/unit/money-schedule.test.ts](../tests/unit/money-schedule.test.ts) | 10 | exact bigint money parsing/formatting (no float drift), pot math, weekly/biweekly/monthly schedules incl. month-end clamping, grace-aware overdue |
-| [tests/unit/security.test.ts](../tests/unit/security.test.ts) | 12 | Chapa webhook HMAC (valid, tampered, missing, wrong secret), Chapa verify evaluation (status/amount/currency/reference), ed25519 wallet proofs (wrong key, nonce swap, garbage), Zod validation, rate limiter |
-| [tests/integration/equb-lifecycle.test.ts](../tests/integration/equb-lifecycle.test.ts) | 19 | create/join, duplicate & full-group rejection, DB currency/model constraint, IDOR (non-member → NOT_FOUND), organizer-only actions, payout order permutation + lock, start generates N rounds × N obligations, Chapa settlement (pending, amount mismatch, currency mismatch, idempotent replays, duplicate payment → `duplicate`, already-paid checkout refusal, future-round refusal), premature payout block, full ETB Equb to completion with currencies never mixed |
+| [tests/unit/money-schedule.test.ts](../tests/unit/money-schedule.test.ts) | 10 | exact bigint money (no float drift), pot math, weekly/biweekly/monthly schedules incl. month-end clamping, grace-aware overdue |
+| [tests/unit/security.test.ts](../tests/unit/security.test.ts) | 7 | ed25519 wallet proofs (valid, wrong key, nonce swap, garbage), Zod validation (amount precision/range, members, frequency), invite codes, rate limiter |
+| [tests/integration/equb-lifecycle.test.ts](../tests/integration/equb-lifecycle.test.ts) | 13 | Solana-only creation (seed, mint, pending_chain, wallet required), DB constraints (`equbs_solana_only`, duplicate membership), IDOR (non-member → NOT_FOUND), roles, invite preview; round engine: N rounds × N obligations, idempotent settlement, future-round refusal, premature payout blocked, single payout + advance, full completion, idempotent notifications |
 | [tests/integration/ai-access.test.ts](../tests/integration/ai-access.test.ts) | 7 | AI exposes only 5 read-only tools; non-member Equb id → "Equb not found."; list scoped to user; user text wrapped as untrusted, no emails leaked; only own signatures explainable; deterministic budget math; rule-based fallback labelled |
 
-**Mocking disclosure:** in `equb-lifecycle.test.ts` the Chapa HTTP client (`src/lib/payments/chapa/client.ts`) is mocked.
-Those tests prove *our* verification/idempotency logic, not Chapa's API.
+No mocks are used in these suites.
 
-## Browser E2E (Playwright, real services)
+## Browser E2E (live site, real services)
 
-File: [tests/e2e/app.spec.ts](../tests/e2e/app.spec.ts). Signs in a real Clerk development-instance test user
-(`@clerk/testing`, ticket strategy — no auth bypass in the app). Passed:
+File: [tests/e2e/app.spec.ts](../tests/e2e/app.spec.ts). Signs in real Clerk development-instance test users
+(`@clerk/testing`, ticket strategy — no auth bypass in the app). Passed against https://ethio-equb-aeqb.onrender.com:
 
 1. Landing page fully rebranded (`velzon` absent from HTML).
 2. Signed-out `/dashboard` → Clerk sign-in.
-3. `/api/ai/summary`, `/api/solana/sync`, `/api/payments/chapa/initialize`, `/api/wallet/challenge` → **401** without a session; Chapa webhook with a bad signature → **401**.
+3. `/api/ai/summary`, `/api/ai/chat`, `/api/solana/sync`, `/api/wallet/challenge`, `/api/wallet/verify` → **401** without a session; the removed Chapa webhook route → **404**.
 4. Every sidebar link renders a page with an `h1` (no broken navigation).
-5. 3-step Create Equb flow computes the pot (3 × 750 = 2,250 ETB) and creates the Equb with an 8-char invite code.
-6. Invalid amount (`12.345`) blocks progression.
-7. Unknown invite code → "Invite not found"; random Equb UUID → HTTP 404.
-8. AI summary card is labelled with its source.
+5. Wallet ownership verified through the real API with a real ed25519 signature over the server nonce; Settings shows the verified wallet and balances.
+6. 3-step Create Equb (25 EQUSD × 3 → pot 75 EQUSD) creates a Solana Equb that awaits `initialize_equb`.
+7. Invalid amount (`12.3456789`, too many decimals) blocks progression; a valid amount re-enables it.
+8. Unknown invite code → "Invite not found"; random Equb UUID → HTTP 404.
+9. AI summary card is labelled with its source.
+10. **AI chat answers via `/api/ai/chat` with real Gemini**, using the read-only `list_my_equbs` tool.
 
-**Bug found by E2E and fixed:** clicking *Continue* on step 2 submitted the form (React reused the DOM button whose
-`type` flipped to `submit` mid-click), skipping the review step. Fixed with distinct keys in
-[CreateEqubForm.tsx](../src/components/equb/CreateEqubForm.tsx).
+Bugs found by E2E and fixed: (a) clicking *Continue* on step 2 submitted the form, skipping review — fixed with distinct
+button keys; (b) the chat UI posted to `/api/chat` (AI SDK default) instead of `/api/ai/chat`, so every chat request
+404'd — fixed with `DefaultChatTransport`; (c) after removing the ETB model, the dashboard crashed on leftover ETB rows —
+caught before deploy; fixed by splitting the migration (data first, schema after deploy).
+
+## AI verification (2026-11-29)
+
+- `gemini-2.5-flash` and `gemini-2.5-flash-lite` return **404 "no longer available to new users"**; `gemini-3.5-flash`
+  and `gemini-3.5-flash-lite` work, both with tool calling.
+- The free tier allows only ~20 requests/day for `gemini-3.5-flash`; testing exhausted it. With the primary out of
+  quota, the server logged `[ai] primary model failed (You exceeded your current quota…); using gemini-3.5-flash-lite`
+  and the answer still arrived — the fallback works in practice.
+- Screenshots of real answers (English and Amharic) with tool use: [screenshots/ai-assistant](screenshots/README.md#ai-assistant-real-gemini-output).
+
+## Database migrations (Neon)
+
+`0000_init` (2026-11-28); `0001_remove_etb_data` and `0002_narrow_schema_solana_only` (2026-11-29). Both were rehearsed
+on PGlite with representative data first (ETB rows removed, Solana rows and still-referenced users kept, constraints
+enforced). On Neon: `0001` removed 6 ETB Equbs, 3 seeded payments and the ETB demo users while the old code was still
+live; after the new code was live, `0002` narrowed enums (`payment_model=solana_spl`, `currency=EQUSD`, …), dropped the
+Chapa-only columns and added `equbs_solana_only`. Solana Equbs ("Bole Devnet Circle", "112 Equb") were untouched.
 
 ## Devnet evidence
 
-- Program `FFibFJ1gkF7Zpot6YvBuCYW1UyLXiSeTb3SZHp9s1sxM` — [Explorer](https://explorer.solana.com/address/FFibFJ1gkF7Zpot6YvBuCYW1UyLXiSeTb3SZHp9s1sxM?cluster=devnet), deploy tx `obyHF16J…Jof1` ([output](evidence/devnet-deploy-output.txt)).
+- Program `FFibFJ1gkF7Zpot6YvBuCYW1UyLXiSeTb3SZHp9s1sxM` — [Explorer](https://explorer.solana.com/address/FFibFJ1gkF7Zpot6YvBuCYW1UyLXiSeTb3SZHp9s1sxM?cluster=devnet).
 - EQUSD demo mint `8aXjKCRRZfvjnXccGreLddyhZaG3e6Tu6QEgJgSADSiY` (6 decimals, devnet only).
-- Demo Equb PDA `7xfYwe45ZQn7YJALsjYEP9YecawgPrnyZJdUfdcDzd7L`; 12 transactions listed with Explorer links in [solana-demo-devnet.json](evidence/solana-demo-devnet.json), e.g.
-  - contribution: [`5adsq6YS…P3FAv`](https://explorer.solana.com/tx/5adsq6YS5SsBrH87b1A8UVL2TkZ3fnGV1o29nu1b5WWjno6ZzptvPvg4FxcefjKsHki9RrCPbLZj7kUjDa4P3FAv?cluster=devnet)
-  - payout (100 EQUSD to round-1 recipient, triggered by another member): [`5Z9yt38f…5huYB`](https://explorer.solana.com/tx/5Z9yt38fgxFssW9FFef7wws3ncTteZHEq3d1r1CBkoqFveQNAhHrwijD6KdViubcQuN9QbddHM2AxWPKMMN5huYB?cluster=devnet) — screenshot: [solana-explorer-payout-tx.png](screenshots/solana/solana-explorer-payout-tx.png)
-- Final sync: `{ status: active, onChain.currentRound: 2, members: 4, contributedMask: 10 (0b1010), drift: [] }`.
-- During the first devnet run the public RPC returned HTTP 429; the sync layer now caches immutable transactions, throttles and retries (`withRpcRetry`), and the run was resumed with `--resume-equb`. All 12 signatures are real and confirmed.
+- Demo Equb PDA `7xfYwe45ZQn7YJALsjYEP9YecawgPrnyZJdUfdcDzd7L`; 12 transactions in [solana-demo-devnet.json](evidence/solana-demo-devnet.json), e.g. payout
+  [`5Z9yt38f…5huYB`](https://explorer.solana.com/tx/5Z9yt38fgxFssW9FFef7wws3ncTteZHEq3d1r1CBkoqFveQNAhHrwijD6KdViubcQuN9QbddHM2AxWPKMMN5huYB?cluster=devnet) ([screenshot](screenshots/solana/solana-explorer-payout-tx.png)).
 
 ## Render deployment
 
-First Render deploy failed: the Blueprint set `NODE_OPTIONS=--max-old-space-size=384` as a service env var (meant for
-the 512 MB runtime), and Render applies env vars to the build too, so `next build` hit a JS heap OOM (reproduced
-locally from a clean clone). Fixed in `af8e2df`: the cap is now only on the start command and `NODE_OPTIONS` is cleared
-for the build. Second deploy succeeded; landing 200, protected route → Clerk, APIs 401 unauthenticated, forged webhook
-401, security headers present, and the full E2E suite passed against the live URL.
+The first deploy failed because a `NODE_OPTIONS` heap cap set as a service env var also applied to the build (OOM);
+fixed in `af8e2df` (cap on the start command only). The Solana-only deploy (`ba49b5a`) went live on 2026-11-29 and the
+full E2E suite passed against it.
 
-## Production build
-
-`npm run build` (Next.js 15.5.20) compiled, linted and type-checked successfully; 26 routes (24 dynamic, icon + 404 static).
-Middleware: 94.7 kB. Largest first-load: `/equbs/[equbId]` 259 kB (wallet adapter + Anchor client).
-
-## Not tested / blocked (honest list)
+## Not tested / known limits
 
 | Area | Status | Reason |
 |---|---|---|
-| Real Chapa test checkout, real verify, real webhook delivery | **Blocked by credentials** | The configured `CHAPA_SECRET_KEY` is rejected by Chapa (`401 Invalid API Key`); it starts with `CHAPA_TEST_` while Chapa secret keys start with `CHASECK_TEST-`. Chapa logic is covered by mocked-HTTP integration tests only. |
-| Gemini responses (chat + AI summaries) | **Blocked by credentials** | `GOOGLE_GENERATIVE_AI_API_KEY` is empty. The app shows the clearly labelled **rule-based** fallback; chat page shows "not configured". Tool authorization is tested without a model. |
-| Browser wallet signing (Phantom/Solflare extension) | Implemented, **not automated** | Extensions can't be driven headlessly. The same instruction builders (`src/lib/solana/program.ts`) are exercised with keypairs in the devnet demo and the sync test; wallet message-signing verification is unit-tested. |
-| Wallet verification UI flow end-to-end | Implemented, server path tested | `createWalletChallenge`/`verifyWalletChallenge` run for real in `scripts/solana-demo.ts` (devnet users verified by actual signatures). |
-| Manual ETB payout UI | Tested via service tests | `recordManualEtbPayout` covered in integration tests; UI not clicked in E2E. |
+| Browser wallet signing (Phantom/Solflare extension) | Used manually by the project owner; **not automated** | Extensions can't be driven headlessly; the same instruction builders are exercised with keypairs in the devnet demo and sync test. |
+| Payout-order reorder and stalled-round refund **UI paths** | Not E2E-tested | Program behaviour is fully tested; UI buttons not clicked in automation. |
+| AI availability | Depends on Gemini free-tier quota | Fallback model + labelled rule-based summaries; chat shows a clear message when both are exhausted. |
 | Load / concurrency beyond row locks | Not tested | Single-instance testing only. |
 | Security audit of the program | Not done | Hackathon prototype; see [SECURITY.md](SECURITY.md). |
