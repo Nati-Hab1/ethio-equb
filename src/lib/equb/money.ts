@@ -5,27 +5,26 @@
  * floating point. Decimal strings are parsed digit-by-digit.
  */
 
-export type Currency = "ETB" | "EQUSD";
+/** EQUSD: the devnet demo SPL token used by every Equb (6 decimals, like USDC). */
+export type Currency = "EQUSD";
 
-/** Decimal places per currency. ETB = santim (2). EQUSD = demo SPL token, 6 decimals like USDC. */
-export const CURRENCY_DECIMALS: Record<Currency, number> = { ETB: 2, EQUSD: 6 };
+export const CURRENCY_DECIMALS: Record<Currency, number> = { EQUSD: 6 };
 
 export const CURRENCY_LABEL: Record<Currency, string> = {
-  ETB: "ETB",
   EQUSD: "EQUSD (devnet demo token)",
 };
 
-/** Parse a user/provider decimal string ("1,000.50", "100", 100) into minor units. Throws on bad input. */
+/** Parse a decimal string ("1,000.50", "100", 100) into minor units. Throws on bad input. */
 export function parseAmount(input: string | number, currency: Currency): bigint {
   const decimals = CURRENCY_DECIMALS[currency];
-  // Numbers from JSON (e.g. Chapa `amount: 100`) are converted via their
-  // shortest round-trip string, which is exact for the 2-decimal values involved.
+  // Numbers are converted via their shortest round-trip string; only use for
+  // values that are exactly representable (integers / few decimals).
   const raw = (typeof input === "number" ? String(input) : input).trim().replaceAll(",", "");
   const match = /^(\d+)(?:\.(\d+))?$/.exec(raw);
   if (!match) throw new Error(`Invalid amount: "${input}"`);
   const [, whole, frac = ""] = match;
   if (frac.length > decimals) {
-    // Allow trailing zeros beyond precision ("100.000" for ETB) but nothing else.
+    // Allow trailing zeros beyond precision ("1.5000000") but nothing else.
     if (/[^0]/.test(frac.slice(decimals))) {
       throw new Error(`Amount "${input}" has more than ${decimals} decimal places`);
     }
@@ -34,7 +33,7 @@ export function parseAmount(input: string | number, currency: Currency): bigint 
   return BigInt(whole) * 10n ** BigInt(decimals) + BigInt(fracPadded || "0");
 }
 
-/** Minor units -> plain decimal string ("1000.50"). Used for provider APIs. */
+/** Minor units -> plain decimal string ("1000.500000"). */
 export function toDecimalString(minor: bigint, currency: Currency): string {
   const decimals = CURRENCY_DECIMALS[currency];
   const negative = minor < 0n;
@@ -45,7 +44,7 @@ export function toDecimalString(minor: bigint, currency: Currency): string {
   return `${negative ? "-" : ""}${whole}.${frac}`;
 }
 
-/** Human display: "1,000.50 ETB" / "25.00 EQUSD". Trims token decimals to 2 when exact. */
+/** Human display: "1,000.50 EQUSD" / "25.00 EQUSD". Trims token decimals to 2 when exact. */
 export function formatMoney(minor: bigint, currency: Currency): string {
   const [whole, frac] = toDecimalString(minor, currency).split(".");
   const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",");

@@ -6,7 +6,7 @@
  *     deterministic code.
  *
  * Excluded on purpose: emails, Clerk ids, other members' wallet addresses,
- * Chapa references/checkout URLs, any keys. Other members appear by first name only.
+ * any keys. Other members appear by first name only.
  * User-generated text (Equb names/descriptions/rules) is wrapped as data and
  * labelled untrusted so it cannot act as instructions to the model.
  */
@@ -27,7 +27,7 @@ export async function aiListMyEqubs(user: User) {
     name: untrusted(e.name),
     status: e.status,
     role: e.role,
-    paymentModel: e.paymentModel === "solana_spl" ? "Solana on-chain escrow (EQUSD devnet token)" : "Chapa ETB (off-chain ledger)",
+    settlement: "Solana on-chain escrow (EQUSD devnet token)",
     contribution: formatMoney(e.contributionAmount, e.currency as Currency),
     frequency: FREQUENCY_LABEL[e.frequency],
     members: `${e.memberCount}/${e.maxMembers}`,
@@ -50,7 +50,7 @@ export async function aiEqubStatus(user: User, equbId: string) {
     rules: untrusted(d.equb.rules),
     status: d.equb.status,
     yourRole: d.access.isOrganizer ? (d.access.isMember ? "organizer and member" : "organizer") : "member",
-    paymentModel: d.equb.paymentModel,
+    settlement: "Solana on-chain escrow (EQUSD devnet token)",
     contribution: formatMoney(d.equb.contributionAmount, d.equb.currency),
     potPerRound: cur ? formatMoney(cur.expectedAmount, d.equb.currency) : null,
     frequency: FREQUENCY_LABEL[d.equb.frequency],
@@ -87,7 +87,7 @@ export async function aiMyTransactions(user: User) {
     equb: untrusted(t.equbName),
     round: t.roundNumber,
     amount: formatMoney(t.amount, t.currency),
-    provider: t.provider,
+    network: "Solana devnet",
     status: t.status,
     date: formatDate(t.createdAt, true),
     solanaSignature: t.solanaSignature, // public on-chain data
@@ -115,12 +115,15 @@ export async function aiExplainTransaction(user: User, signature: string) {
   };
 }
 
-/** Deterministic affordability check; the AI only explains the result. */
-export function budgetFit(monthlyBudgetEtb: number, contributionEtb: number, frequency: "weekly" | "biweekly" | "monthly") {
-  const perMonth = frequency === "weekly" ? contributionEtb * (52 / 12) : frequency === "biweekly" ? contributionEtb * (26 / 12) : contributionEtb;
-  const share = monthlyBudgetEtb > 0 ? perMonth / monthlyBudgetEtb : Infinity;
+/**
+ * Deterministic affordability check; the AI only explains the result.
+ * Budget and contribution must be in the same currency (whatever the user states).
+ */
+export function budgetFit(monthlyBudget: number, contribution: number, frequency: "weekly" | "biweekly" | "monthly") {
+  const perMonth = frequency === "weekly" ? contribution * (52 / 12) : frequency === "biweekly" ? contribution * (26 / 12) : contribution;
+  const share = monthlyBudget > 0 ? perMonth / monthlyBudget : Infinity;
   return {
-    monthlyEquivalentEtb: Math.round(perMonth * 100) / 100,
+    monthlyEquivalent: Math.round(perMonth * 100) / 100,
     shareOfBudgetPercent: Number.isFinite(share) ? Math.round(share * 1000) / 10 : null,
     fits: share <= 1,
     note: "Estimate only. Weekly = 52/12 payments per month, biweekly = 26/12.",

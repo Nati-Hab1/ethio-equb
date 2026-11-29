@@ -12,6 +12,7 @@ const { buildAssistantTools, ASSISTANT_INSTRUCTIONS } = await import("@/lib/ai/a
 const { summarize } = await import("@/lib/ai/summary");
 
 let db: Awaited<ReturnType<typeof createTestDb>>;
+process.env.NEXT_PUBLIC_EQUB_TOKEN_MINT = "8aXjKCRRZfvjnXccGreLddyhZaG3e6Tu6QEgJgSADSiY";
 beforeEach(async () => {
   db = await createTestDb();
   delete process.env.GOOGLE_GENERATIVE_AI_API_KEY;
@@ -21,7 +22,8 @@ async function equbWith(name: string) {
   const org = await createUser(db, "Organizer Person");
   const equb = await svc.createEqub(
     org,
-    createEqubSchema.parse({ name, paymentModel: "chapa_etb", contributionAmount: "500", frequency: "weekly", maxMembers: 2, startDate: "2026-12-01" }),
+    createEqubSchema.parse({ name, contributionAmount: "25", frequency: "weekly", maxMembers: 2, startDate: "2026-12-01" }),
+    "CiRDZPE6cXSPeruYXd4GjM18dWNv9m16xHF4EDM9LedD",
   );
   return { org, equb };
 }
@@ -64,7 +66,7 @@ describe("AI tools are read-only and user-scoped", () => {
   });
 
   it("budget fit is deterministic arithmetic", () => {
-    expect(ctx.budgetFit(12_000, 1_000, "weekly")).toMatchObject({ monthlyEquivalentEtb: 4333.33, shareOfBudgetPercent: 36.1, fits: true });
+    expect(ctx.budgetFit(12_000, 1_000, "weekly")).toMatchObject({ monthlyEquivalent: 4333.33, shareOfBudgetPercent: 36.1, fits: true });
     expect(ctx.budgetFit(3_000, 1_000, "weekly").fits).toBe(false);
   });
 });

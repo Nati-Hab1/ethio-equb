@@ -10,10 +10,10 @@ export default function AuthShell({ children, title, subtitle }: { children: Rea
           <p className="m-0 text-[0.75rem] tracking-[0.2em] text-[var(--eq-gold)] uppercase">ዕቁብ · Equb</p>
           <h1 className="mt-3 mb-4 text-[2.125rem] leading-tight font-semibold">Traditional savings. Modern trust.</h1>
           <p className="m-0 text-[0.875rem] leading-relaxed text-white/70">
-            Save with your people the way Ethiopians always have, with contributions held in transparent Solana escrow or paid in Birr through Chapa.
+            Save with your people the way Ethiopians always have, with contributions held in a transparent Solana escrow that no single person controls.
           </p>
         </div>
-        <p className="m-0 text-[0.75rem] text-white/50">Hackathon prototype · Solana devnet & Chapa test mode only</p>
+        <p className="m-0 text-[0.75rem] text-white/50">Hackathon prototype · Solana devnet only</p>
         <div className="tibeb absolute right-0 bottom-0 left-0" aria-hidden />
       </div>
       <div className="flex flex-col items-center justify-center bg-[var(--eq-bg)] px-4 py-10">

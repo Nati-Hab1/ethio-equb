@@ -19,7 +19,6 @@
     "solana:sync-idl": "cp anchor/target/idl/equb.json src/lib/solana/idl/equb.json && cp anchor/target/types/equb.ts src/lib/solana/idl/equb.ts",
     "solana:setup-token": "tsx --conditions=react-server scripts/setup-token.ts",
     "solana:fund": "tsx --conditions=react-server scripts/fund-wallet.ts",
-    "demo:seed": "tsx --conditions=react-server scripts/seed-demo.ts",
     "demo:solana": "tsx --conditions=react-server scripts/solana-demo.ts",
     "screenshots": "playwright test --project=screenshots",
     "db:local": "pglite-server --db=.local-db --port=5433"
@@ -69,5 +68,5 @@
     "typescript": "^5",
     "vitest": "^5.1.2"
   },
-  "description": "Equb: Ethiopian rotating savings on Solana escrow, Chapa ETB payments and AI assistance"
+  "description": "Equb: Ethiopian rotating savings on Solana escrow with AI assistance"
 }

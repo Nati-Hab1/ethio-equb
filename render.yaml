@@ -23,7 +23,7 @@ services:
       - key: NEXT_TELEMETRY_DISABLED
         value: "1"
 
-      # Public base URL, used for Chapa callback/return URLs.
+      # Public base URL of the app.
       # Set to the service URL Render assigns: https://ethio-equb-aeqb.onrender.com
       - key: NEXT_PUBLIC_APP_URL
         sync: false
@@ -42,11 +42,6 @@ services:
       - key: DATABASE_URL
         sync: false
 
-      # Chapa (test mode)
-      - key: CHAPA_SECRET_KEY
-        sync: false
-      - key: CHAPA_WEBHOOK_SECRET
-        sync: false
 
       # Solana devnet (public values)
       - key: NEXT_PUBLIC_SOLANA_CLUSTER
@@ -61,3 +56,7 @@ services:
       # Google Gemini (free tier); leave empty to use the labelled rule-based fallback
       - key: GOOGLE_GENERATIVE_AI_API_KEY
         sync: false
+      - key: AI_MODEL
+        value: gemini-3.5-flash
+      - key: AI_FALLBACK_MODEL
+        value: gemini-3.5-flash-lite

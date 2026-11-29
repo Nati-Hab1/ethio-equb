@@ -45,7 +45,6 @@ const STATUS: Record<string, { label: string; tone: Tone }> = {
   pending: { label: "Pending", tone: "info" },
   success: { label: "Verified", tone: "success" },
   failed: { label: "Failed", tone: "danger" },
-  duplicate: { label: "Duplicate — refund needed", tone: "danger" },
 };
 
 export function StatusBadge({ status }: { status: string }) {

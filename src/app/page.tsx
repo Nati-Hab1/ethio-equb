@@ -7,7 +7,6 @@ import {
   Coins,
   Landmark,
   Lock,
-  Smartphone,
   Users,
   Wallet,
   XCircle,
@@ -22,11 +21,11 @@ function RotationDiagram() {
     <figure className="m-0">
       <svg viewBox="0 0 320 320" className="h-auto w-full max-w-[21.25rem]" role="img" aria-labelledby="rot-title rot-desc">
         <title id="rot-title">How an Equb rotates</title>
-        <desc id="rot-desc">Five members each contribute 1,000 ETB per month. Each month one member receives 5,000 ETB until everyone has been paid once.</desc>
+        <desc id="rot-desc">A traditional Equb: five members each contribute 1,000 Birr per month. Each month one member receives 5,000 Birr until everyone has been paid once.</desc>
         <circle cx="160" cy="160" r="112" fill="none" stroke="rgba(255,255,255,0.18)" strokeDasharray="4 6" />
         <circle cx="160" cy="160" r="62" fill="rgba(255,255,255,0.06)" stroke="rgba(227,176,75,0.6)" />
         <text x="160" y="152" textAnchor="middle" fill="#e3b04b" fontSize="12" fontWeight="600">This month&apos;s pot</text>
-        <text x="160" y="174" textAnchor="middle" fill="#fff" fontSize="18" fontWeight="600">5,000 ETB</text>
+        <text x="160" y="174" textAnchor="middle" fill="#fff" fontSize="18" fontWeight="600">5,000 Birr</text>
         {names.map((n, i) => {
           const a = (i / names.length) * Math.PI * 2 - Math.PI / 2;
           const x = 160 + Math.cos(a) * 112;
@@ -42,7 +41,7 @@ function RotationDiagram() {
           );
         })}
       </svg>
-      <figcaption className="mt-2 text-center text-[0.75rem] text-white/60">Example: 5 members × 1,000 ETB monthly. Month 1 goes to Abebe, month 2 to Tigist, and so on.</figcaption>
+      <figcaption className="mt-2 text-center text-[0.75rem] text-white/60">How a traditional Equb rotates: 5 members × 1,000 Birr monthly. Month 1 goes to Abebe, month 2 to Tigist, and so on.</figcaption>
     </figure>
   );
 }
@@ -84,7 +83,7 @@ export default async function LandingPage() {
                 <Link href={signedIn ? "/equbs/new" : "/sign-up"} className="btn btn-primary !px-5 !py-3 text-[0.875rem]">Create an Equb <ArrowRight size={16} /></Link>
                 <Link href={signedIn ? "/join" : "/sign-in?redirect_url=/join"} className="btn !border-white/30 !px-5 !py-3 text-[0.875rem] !text-white hover:!bg-white/10">Join with a code</Link>
               </div>
-              <p className="mt-5 mb-0 text-[0.75rem] text-white/50">Hackathon prototype on Solana devnet and Chapa test mode. No real money moves.</p>
+              <p className="mt-5 mb-0 text-[0.75rem] text-white/50">Hackathon prototype on Solana devnet with a demo token. No real money moves.</p>
             </div>
             <div className="flex justify-center"><RotationDiagram /></div>
           </div>
@@ -98,7 +97,7 @@ export default async function LandingPage() {
             {[
               { icon: Users, t: "Form the circle", d: "An organizer sets the amount, frequency and number of members. Members join with an invite code and see the rules first." },
               { icon: Lock, t: "Fix the order", d: "The payout order is agreed and locked before the first round, so nobody can change who gets paid when." },
-              { icon: Coins, t: "Contribute each round", d: "Everyone pays the same amount, in Birr through Chapa or in tokens from a Solana wallet. Payments are verified before they count." },
+              { icon: Coins, t: "Contribute each round", d: "Everyone pays the same amount from their own Solana wallet into the Equb's on-chain vault. Every payment is checked on-chain before it counts." },
               { icon: Landmark, t: "One member collects", d: "When every contribution is in, the full pot goes to that round's member. Repeat until everyone has been paid once." },
             ].map((s, i) => (
               <li key={s.t} className="card"><div className="card-body">
@@ -114,26 +113,22 @@ export default async function LandingPage() {
         </section>
 
         <section className="border-y border-[var(--eq-border)] bg-white">
-          <div className="mx-auto max-w-6xl px-4 py-16">
-            <h2 className="m-0 text-[1.625rem] font-semibold tracking-tight text-[var(--eq-heading)]">Two ways to save</h2>
-            <p className="mt-2 mb-8 max-w-2xl text-[0.875rem] text-[var(--eq-muted)]">Each Equb uses one currency. The two models offer different guarantees, and we say exactly which.</p>
-            <div className="grid gap-4 md:grid-cols-2">
-              <div className="rounded-xl border border-[var(--eq-border)] p-6">
-                <div className="mb-3 flex items-center gap-2 text-[var(--eq-heading)]"><Wallet size={18} className="text-[var(--eq-gold)]" /><h3 className="m-0 text-[1rem] font-semibold">Solana escrow Equb</h3></div>
-                <p className="mt-0 text-[0.8125rem] text-[var(--eq-text)]">Members contribute tokens from Phantom or Solflare into a vault controlled by the Equb program, not by any person.</p>
-                <ul className="m-0 list-none space-y-1.5 p-0 text-[0.8125rem]">
-                  {["Organizer cannot withdraw pooled funds", "Pot only goes to the scheduled member", "Payout only after every member has paid that round", "Every contribution and payout is public on Solana Explorer"].map((x) => <li key={x} className="flex gap-2"><CheckCircle2 size={15} className="mt-0.5 shrink-0 text-[var(--eq-success)]" />{x}</li>)}
-                </ul>
-              </div>
-              <div className="rounded-xl border border-[var(--eq-border)] p-6">
-                <div className="mb-3 flex items-center gap-2 text-[var(--eq-heading)]"><Smartphone size={18} className="text-[var(--eq-primary)]" /><h3 className="m-0 text-[1rem] font-semibold">Birr Equb via Chapa</h3></div>
-                <p className="mt-0 text-[0.8125rem] text-[var(--eq-text)]">No crypto needed. Pay with telebirr, CBE Birr, M-Pesa or a card on Chapa&apos;s secure checkout.</p>
-                <ul className="m-0 list-none space-y-1.5 p-0 text-[0.8125rem]">
-                  {["Each payment is verified with Chapa before it counts", "Shared ledger every member can see", "Reminders before and after due dates"].map((x) => <li key={x} className="flex gap-2"><CheckCircle2 size={15} className="mt-0.5 shrink-0 text-[var(--eq-success)]" />{x}</li>)}
-                  <li className="flex gap-2 text-[var(--eq-muted)]"><XCircle size={15} className="mt-0.5 shrink-0" />Funds are not held by the smart contract; payouts are recorded by the organizer</li>
-                </ul>
-              </div>
+          <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 md:grid-cols-2">
+            <div>
+              <div className="mb-3 flex items-center gap-2 text-[var(--eq-heading)]"><Wallet size={18} className="text-[var(--eq-gold)]" /><h2 className="m-0 text-[1.625rem] font-semibold tracking-tight">The pot is held by code, not a person</h2></div>
+              <p className="mt-2 max-w-xl text-[0.875rem] text-[var(--eq-muted)]">
+                Members contribute from Phantom or Solflare into a vault controlled by the Equb program on Solana. The rules everyone agreed to are enforced on-chain.
+              </p>
             </div>
+            <ul className="m-0 list-none space-y-2 self-center p-0 text-[0.875rem]">
+              {[
+                "The organizer cannot withdraw pooled funds",
+                "Each member pays exactly the agreed amount, once per round",
+                "The pot goes only to the member scheduled for that round",
+                "Payout happens only after everyone in the round has paid, and only once",
+                "Every contribution and payout is public on Solana Explorer",
+              ].map((x) => <li key={x} className="flex gap-2"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[var(--eq-success)]" />{x}</li>)}
+            </ul>
           </div>
         </section>
 
@@ -160,13 +155,13 @@ export default async function LandingPage() {
 
         <section className="border-t border-[var(--eq-border)] bg-white">
           <div className="mx-auto max-w-6xl px-4 py-12">
-            <h2 className="m-0 mb-5 text-[1.125rem] font-semibold text-[var(--eq-heading)]">Supported payment methods</h2>
+            <h2 className="m-0 mb-5 text-[1.125rem] font-semibold text-[var(--eq-heading)]">Supported wallets</h2>
             <div className="flex flex-wrap gap-2 text-[0.8125rem]">
-              {["telebirr (via Chapa)", "CBE Birr (via Chapa)", "M-Pesa (via Chapa)", "Visa / Mastercard (via Chapa)", "Phantom wallet", "Solflare wallet"].map((m) => (
+              {["Phantom", "Solflare", "Any Wallet Standard Solana wallet"].map((m) => (
                 <span key={m} className="rounded-full border border-[var(--eq-border)] px-3 py-1.5 text-[var(--eq-text)]">{m}</span>
               ))}
             </div>
-            <p className="mt-3 mb-0 text-[0.75rem] text-[var(--eq-muted)]">Chapa methods depend on what Chapa offers for your account. This prototype uses Chapa test mode and Solana devnet only.</p>
+            <p className="mt-3 mb-0 text-[0.75rem] text-[var(--eq-muted)]">This prototype runs on Solana devnet with EQUSD, a demo token with no real value. Switch your wallet to Devnet to take part.</p>
           </div>
         </section>
 

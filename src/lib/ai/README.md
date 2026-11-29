@@ -3,18 +3,23 @@
 **Purpose.** Help members understand their own Equbs ("when is my next payment?", "who hasn't paid?", "ዕቁብ እንዴት ይሰራል?")
 and explain Equb/blockchain concepts in plain English or Amharic — **without** giving the model any power to act.
 
-Stack: Vercel AI SDK 7 (`streamText`, `generateText`, `tool`, `useChat`) + `@ai-sdk/google` (Gemini free tier, default
-model `gemini-2.5-flash`, override with `AI_MODEL`).
+Stack: Vercel AI SDK 7 (`streamText`, `generateText`, `tool`, `useChat` with `DefaultChatTransport`, `wrapLanguageModel`)
++ `@ai-sdk/google` (Gemini free tier).
+
+**Models (verified 2026-11-29 with the project key):** chat uses `gemini-3.5-flash` and automatically falls back to
+`gemini-3.5-flash-lite` when the primary is out of free-tier quota (~20 requests/day), retired (404) or overloaded;
+summaries use `gemini-3.5-flash-lite` and are cached for 6 h per identical set of facts. Override with `AI_MODEL` /
+`AI_FALLBACK_MODEL`. (`gemini-2.5-flash` and `gemini-2.5-flash-lite` now return 404 for new users.)
 
 | File | Responsibility |
 |---|---|
-| [model.ts](model.ts) | provider/model config, `aiConfigured()` |
+| [model.ts](model.ts) | provider/model config, quota-aware fallback middleware (`getModel`), `getSummaryModel` |
 | [assistant.ts](assistant.ts) | system instructions + the 5 **read-only** tools, created per request and bound to the signed-in user |
 | [context.ts](context.ts) | the only data the AI can see: minimised, formatted, user-scoped snapshots |
-| [summary.ts](summary.ts) | deterministic facts → optional AI phrasing (EN/AM) → labelled rule-based fallback |
+| [summary.ts](summary.ts) | deterministic facts → optional AI phrasing (EN/AM, cached) → labelled rule-based fallback |
 | [../../app/api/ai/chat/route.ts](../../app/api/ai/chat/route.ts) | `POST /api/ai/chat` streaming (auth, 20 req/min) |
 | [../../app/api/ai/summary/route.ts](../../app/api/ai/summary/route.ts) | `POST /api/ai/summary` |
-| [../../components/ai/AssistantChat.tsx](../../components/ai/AssistantChat.tsx) | chat UI; shows which tool read data |
+| [../../components/ai/AssistantChat.tsx](../../components/ai/AssistantChat.tsx) | chat UI (posts to `/api/ai/chat`); shows which tool read data; renders a safe Markdown subset via `MessageText` (no HTML injection) |
 | [../../components/ai/AiSummaryCard.tsx](../../components/ai/AiSummaryCard.tsx) | summary card with source badge |
 
 ## Data access
@@ -41,7 +46,7 @@ Tools: `list_my_equbs`, `get_equb_status(equbId)`, `get_my_transactions`, `expla
   (non-member ⇒ "Equb not found."). Prompt injection can't widen access because access is decided in code.
 - **Untrusted content**: Equb names/descriptions/rules are wrapped as `<<user_text>>…<</user_text>>` and the
   instructions forbid following them.
-- **Minimised data**: other members by first name only; no emails, Clerk ids, Chapa refs or checkout URLs are sent.
+- **Minimised data**: other members by first name only; no emails or Clerk ids are sent.
   Solana signatures (public data) are included.
 - **No invented numbers**: amounts/dates/statuses come from deterministic code (`insights.ts`, `budgetFit`); the model is told to quote, not compute.
 - **No scoring**: instructions forbid trust/credit judgements of members.
@@ -49,14 +54,22 @@ Tools: `list_my_equbs`, `get_equb_status(equbId)`, `get_my_transactions`, `expla
 
 ## Status
 
-- Implemented and type-checked; authorization and tool surface **tested without a model** ([tests/integration/ai-access.test.ts](../../../tests/integration/ai-access.test.ts)).
-- **Gemini responses not yet tested**: `GOOGLE_GENERATIVE_AI_API_KEY` was not provided. The chat page shows a
-  "not configured" notice and summaries use the labelled rule-based fallback (see screenshots).
+- **Working and tested with real Gemini** (2026-11-29): E2E test "AI assistant answers through the chat endpoint"
+  passes; screenshots show tool use and correct answers in English and Amharic. The fallback was exercised for real:
+  with the primary model's daily quota exhausted, the server logged `primary model failed (…quota…); using
+  gemini-3.5-flash-lite` and the answer still arrived.
+- Fixed on 2026-11-29: the chat UI previously posted to `/api/chat` (the SDK default) instead of `/api/ai/chat`, so
+  every chat request returned 404; and the default model `gemini-2.5-flash` had been retired.
+- Authorization and tool surface are tested without a model in [tests/integration/ai-access.test.ts](../../../tests/integration/ai-access.test.ts).
 
+![Chat (English)](../../../docs/screenshots/ai-assistant/ai-chat-english.png)
+![Chat (Amharic)](../../../docs/screenshots/ai-assistant/ai-chat-amharic.png)
 ![Summary card](../../../docs/screenshots/ai-assistant/equb-summary-card.png)
 
 ## Limitations
 
 - No conversation persistence; last 20 messages are sent per request.
-- Amharic quality depends on the model; untested without a key.
-- Rate limits are per server instance.
+- Amharic answers were checked on one question (see screenshot); quality depends on the model.
+- App rate limits are per server instance; Gemini free-tier quotas are per model per day. When both models are
+  exhausted, chat shows a "quota may be used up" message and summaries use the labelled rule-based text.
+- The summary cache is in-memory per server instance (cleared on restart/redeploy).

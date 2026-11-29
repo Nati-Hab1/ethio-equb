@@ -28,7 +28,16 @@ export function getDb(): Database {
     );
   }
   // DATABASE_POOL_MAX=1 is required for the local PGlite dev server (single-connection database).
-  const pool = new Pool({ connectionString: url, max: Number(process.env.DATABASE_POOL_MAX ?? 5) });
+  const pool = new Pool({
+    connectionString: url,
+    max: Number(process.env.DATABASE_POOL_MAX ?? 5),
+    // Neon closes idle connections; recycle ours first and keep sockets alive so
+    // the pool never hands out a dead connection (seen as ETIMEDOUT).
+    idleTimeoutMillis: 10_000,
+    connectionTimeoutMillis: 15_000,
+    keepAlive: true,
+  });
+  pool.on("error", (err) => console.error("[db] idle client error", err.message));
   globalThis.__equbDb = drizzle(pool, { schema });
   return globalThis.__equbDb;
 }

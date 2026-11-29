@@ -4,7 +4,7 @@
  */
 import { expect, test } from "@playwright/test";
 import { setupClerkTestingToken } from "@clerk/testing/playwright";
-import { signIn } from "./helpers";
+import { signIn, verifyTestWallet } from "./helpers";
 
 test("landing page is fully rebranded (no Velzon)", async ({ browser }) => {
   const ctx = await browser.newContext();
@@ -25,17 +25,14 @@ test("protected pages redirect signed-out visitors to sign-in", async ({ browser
   await ctx.close();
 });
 
-test("APIs reject unauthenticated and forged requests", async ({ playwright, baseURL }) => {
+test("APIs reject unauthenticated requests; removed Chapa routes are gone", async ({ playwright, baseURL }) => {
   const api = await playwright.request.newContext({ baseURL });
-  for (const path of ["/api/ai/summary", "/api/solana/sync", "/api/payments/chapa/initialize", "/api/wallet/challenge"]) {
+  for (const path of ["/api/ai/summary", "/api/ai/chat", "/api/solana/sync", "/api/wallet/challenge", "/api/wallet/verify"]) {
     const res = await api.post(path, { data: {} });
     expect(res.status(), path).toBe(401);
   }
-  const hook = await api.post("/api/payments/chapa/webhook", {
-    data: JSON.stringify({ event: "charge.success", tx_ref: "eq-forged-0000000000" }),
-    headers: { "content-type": "application/json", "x-chapa-signature": "deadbeef" },
-  });
-  expect(hook.status()).toBe(401);
+  // Chapa was removed: its endpoints must no longer exist.
+  expect((await api.post("/api/payments/chapa/webhook", { data: {} })).status()).toBe(404);
   await api.dispose();
 });
 
@@ -49,28 +46,41 @@ test("every sidebar link renders a page heading", async ({ page }) => {
   }
 });
 
-test("organizer creates an ETB Equb through the 3-step form", async ({ page }) => {
+test("wallet ownership is verified with a real signed nonce", async ({ page }) => {
   await signIn(page, "e2e");
+  const address = await verifyTestWallet(page);
+  await page.goto("/settings");
+  await expect(page.getByTestId("verified-wallet")).toContainText(address.slice(0, 6));
+  await expect(page.getByTestId("wallet-balances")).toBeVisible();
+});
+
+test("organizer creates a Solana Equb through the 3-step form", async ({ page }) => {
+  await signIn(page, "e2e");
+  await verifyTestWallet(page);
   await page.goto("/equbs/new");
   await page.getByLabel("Equb name").fill(`E2E Equb ${Date.now().toString(36)}`);
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByText("Ethiopian Birr via Chapa").click();
-  await page.getByLabel(/Contribution per member/).fill("750");
+  await expect(page.getByText("Solana escrow (EQUSD on devnet)")).toBeVisible();
+  await page.getByLabel(/Contribution per member/).fill("25");
   await page.getByLabel(/Number of members/).fill("3");
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByText("2,250.00 ETB").first()).toBeVisible(); // pot = 3 x 750
+  await expect(page.getByText("75.00 EQUSD").first()).toBeVisible(); // pot = 3 x 25
   await page.getByRole("button", { name: "Create Equb" }).click();
   await expect(page).toHaveURL(/\/equbs\/[0-9a-f-]{36}\?created=1/);
-  await expect(page.getByTestId("invite-code")).toHaveText(/^[A-Z0-9]{8}$/);
+  // Next step is the organizer's wallet signing initialize_equb on Solana.
+  await expect(page.getByRole("heading", { name: "Create on Solana" })).toBeVisible();
+  await expect(page.getByText("Awaiting on-chain setup").first()).toBeVisible();
 });
 
 test("form validation blocks an invalid amount", async ({ page }) => {
   await signIn(page, "e2e");
+  await verifyTestWallet(page); // so a missing wallet cannot be the reason Continue is disabled
   await page.goto("/equbs/new");
   await page.getByLabel("Equb name").fill("Bad amount");
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByText("Ethiopian Birr via Chapa").click();
-  await page.getByLabel(/Contribution per member/).fill("12.345");
+  await page.getByLabel(/Contribution per member/).fill("25");
+  await expect(page.getByRole("button", { name: "Continue" })).toBeEnabled();
+  await page.getByLabel(/Contribution per member/).fill("12.3456789");
   await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled();
 });
 
@@ -87,4 +97,18 @@ test("AI summary card is labelled with its source", async ({ page }) => {
   await page.goto("/dashboard");
   const card = page.getByTestId("ai-summary");
   await expect(card.getByText(/AI ·|Rule-based/)).toBeVisible();
+});
+
+test("AI assistant answers through the chat endpoint (real Gemini)", async ({ page }) => {
+  test.skip(!process.env.GOOGLE_GENERATIVE_AI_API_KEY, "No Gemini key configured");
+  test.setTimeout(180_000);
+  await signIn(page, "e2e");
+  await page.goto("/assistant");
+  await page.getByLabel("Message").fill("How many Equbs am I in? Answer in one short sentence.");
+  await page.getByRole("button", { name: "Send" }).click();
+  const log = page.getByTestId("chat-log");
+  // A second text bubble (the assistant's reply) must appear, with no error.
+  await expect(log.locator("div.whitespace-pre-wrap")).toHaveCount(2, { timeout: 120_000 });
+  await expect(page.getByText("could not answer")).toHaveCount(0);
+  await expect(log.getByText("Read your Equb list")).toBeVisible(); // it used the read-only tool
 });

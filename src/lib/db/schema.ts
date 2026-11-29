@@ -2,15 +2,19 @@
  * Equb relational schema (Drizzle ORM, PostgreSQL / Neon).
  *
  * Conventions
- * - All money columns are `bigint` MINOR UNITS (ETB santim, or SPL token base units).
+ * - All money columns are `bigint` MINOR UNITS (SPL token base units; EQUSD has 6 decimals).
  *   Floating point is never used for money. See `src/lib/equb/money.ts`.
  * - Timestamps are `timestamptz` (stored UTC, rendered in Africa/Addis_Ababa by default).
  * - Uniqueness constraints are the last line of defence against duplicate
  *   memberships, contributions, payment references and payouts. Service code
  *   checks first for friendly errors, but the database is the invariant.
- * - For Solana Equbs the chain is the source of truth; rows here are a mirror
- *   written only after the server has read the confirmed transaction and the
- *   on-chain Equb account (see `src/lib/solana/sync.ts`).
+ * - Every Equb settles on Solana. The chain is the source of truth; rows here are
+ *   a mirror written only after the server has read the confirmed transaction
+ *   and the on-chain Equb account (see `src/lib/solana/sync.ts`).
+ * - `payment_model` / `currency` / `provider` / `method` are single-value enums.
+ *   They are kept as columns (rather than dropped) so another settlement rail can
+ *   be added later without reshaping every table. The ETB/Chapa model was removed
+ *   in migration 0001.
  */
 import { relations, sql } from "drizzle-orm";
 import {
@@ -30,9 +34,10 @@ import {
 
 // ---------------------------------------------------------------- enums
 
-/** ETB Equbs settle through Chapa + an off-chain ledger. Solana Equbs settle on-chain. */
-export const paymentModelEnum = pgEnum("payment_model", ["chapa_etb", "solana_spl"]);
-export const currencyEnum = pgEnum("currency", ["ETB", "EQUSD"]);
+/** Solana SPL escrow is the only settlement model. */
+export const paymentModelEnum = pgEnum("payment_model", ["solana_spl"]);
+/** EQUSD: the devnet demo SPL token (6 decimals). */
+export const currencyEnum = pgEnum("currency", ["EQUSD"]);
 export const frequencyEnum = pgEnum("frequency", ["weekly", "biweekly", "monthly"]);
 
 /**
@@ -60,20 +65,14 @@ export const contributionStatusEnum = pgEnum("contribution_status", [
   "paid",
   "refunded",
 ]);
-export const paymentProviderEnum = pgEnum("payment_provider", ["chapa", "solana"]);
+export const paymentProviderEnum = pgEnum("payment_provider", ["solana"]);
 export const paymentStatusEnum = pgEnum("payment_status", [
   "pending",
   "success",
   "failed",
-  "cancelled",
-  /** Verified success, but the contribution was already settled by another payment. Needs manual refund. */
-  "duplicate",
 ]);
-export const payoutMethodEnum = pgEnum("payout_method", [
-  "solana_program",
-  /** Organizer-recorded off-platform ETB transfer. NOT a verified money transfer. */
-  "manual_etb",
-]);
+/** Payouts are always executed by the Equb program (PDA-signed transfer from the vault). */
+export const payoutMethodEnum = pgEnum("payout_method", ["solana_program"]);
 export const payoutStatusEnum = pgEnum("payout_status", ["pending", "completed", "failed"]);
 
 // ---------------------------------------------------------------- tables
@@ -162,10 +161,10 @@ export const equbs = pgTable(
     check("equbs_amount_positive", sql`${t.contributionAmount} > 0`),
     check("equbs_members_range", sql`${t.maxMembers} between 2 and 20`),
     check("equbs_grace_range", sql`${t.graceDays} between 0 and 14`),
-    // Currency and payment model must agree: no mixed-currency Equbs.
+    // Every Equb is a Solana escrow Equb in EQUSD; it must carry its on-chain seed and mint.
     check(
-      "equbs_currency_matches_model",
-      sql`(${t.paymentModel} = 'chapa_etb' and ${t.currency} = 'ETB') or (${t.paymentModel} = 'solana_spl' and ${t.currency} = 'EQUSD')`,
+      "equbs_solana_only",
+      sql`${t.paymentModel} = 'solana_spl' and ${t.currency} = 'EQUSD' and ${t.solanaEqubSeed} is not null and ${t.solanaMint} is not null`,
     ),
   ],
 );
@@ -256,22 +255,18 @@ export const payments = pgTable(
     provider: paymentProviderEnum("provider").notNull(),
     amount: bigint("amount", { mode: "bigint" }).notNull(),
     currency: currencyEnum("currency").notNull(),
-    /** Chapa `tx_ref` we generated (unique), or the Solana signature for on-chain payments. */
+    /** Transaction reference: the Solana signature of the `contribute` transaction (unique). */
     txRef: text("tx_ref").notNull().unique(),
-    /** Chapa's own reference returned by verify (receipt id). */
-    providerReference: text("provider_reference"),
-    checkoutUrl: text("checkout_url"),
     solanaSignature: text("solana_signature").unique(),
     paymentMethod: text("payment_method"),
     status: paymentStatusEnum("status").notNull().default("pending"),
-    failureReason: text("failure_reason"),
     verifiedAt: timestamp("verified_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     index("payments_contribution_idx").on(t.contributionId),
     index("payments_user_idx").on(t.userId),
-    // At most one successful payment per contribution (duplicates are recorded as 'duplicate').
+    // At most one successful payment per contribution.
     uniqueIndex("payments_one_success_per_contribution_uq")
       .on(t.contributionId)
       .where(sql`${t.status} = 'success'`),
@@ -295,11 +290,8 @@ export const payouts = pgTable(
     amount: bigint("amount", { mode: "bigint" }).notNull(),
     currency: currencyEnum("currency").notNull(),
     method: payoutMethodEnum("method").notNull(),
-    /** Manual ETB: organizer-entered bank/telebirr reference (unverified). */
-    reference: text("reference"),
     solanaSignature: text("solana_signature").unique(),
     status: payoutStatusEnum("status").notNull(),
-    recordedByUserId: uuid("recorded_by_user_id").references(() => users.id),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     completedAt: timestamp("completed_at", { withTimezone: true }),
   },

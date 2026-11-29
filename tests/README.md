@@ -9,6 +9,7 @@
 | Browser E2E | [e2e/app.spec.ts](e2e/app.spec.ts) | `npm run test:e2e -- --project=e2e` | running app, Clerk dev keys, DB; `npx tsx scripts/create-test-user.ts e2e` |
 | Screenshots | [e2e/screenshots.spec.ts](e2e/screenshots.spec.ts) | `npm run screenshots` | running app + demo data; `npx tsx scripts/create-test-user.ts` |
 
-Mocks: only the Chapa HTTP client is mocked (in `integration/equb-lifecycle.test.ts`). Everything else runs real code
-against real engines. Results and counts: [docs/TEST_REPORT.md](../docs/TEST_REPORT.md). JSON reports are written to
+No mocks: every suite runs real code against real engines (PGlite Postgres with the production migrations, a real
+local Solana validator, the running app with a real Clerk dev instance and Neon). The round-engine integration tests
+call the same service functions the chain sync calls; the chain path itself is covered by `solana/sync.test.ts`. Results and counts: [docs/TEST_REPORT.md](../docs/TEST_REPORT.md). JSON reports are written to
 [docs/evidence/](../docs/evidence/).

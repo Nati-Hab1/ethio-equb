@@ -4,7 +4,7 @@
 
 | File | Responsibility |
 |---|---|
-| [../../middleware.ts](../../middleware.ts) | `clerkMiddleware`: protects every page except `/`, `/sign-in`, `/sign-up` and the two Chapa server-to-server endpoints. API routes are left to return JSON 401s. |
+| [../../middleware.ts](../../middleware.ts) | `clerkMiddleware`: protects every page except `/`, `/sign-in` and `/sign-up`. API routes are left to return JSON 401s from `requireApiUser()`. |
 | [session.ts](session.ts) | `requireUser()` (pages/actions, redirects) and `requireApiUser()` (routes, 401). Resolves the Clerk session **server-side** and lazily upserts a `users` row (Clerk → Neon sync). |
 | [authorization.ts](authorization.ts) | `getEqubAccess(equbId, user)` → `{ isOrganizer, isMember }`; `requireOrganizer()` |
 | [../../app/sign-in/[[...sign-in]]/page.tsx](../../app/sign-in/[[...sign-in]]/page.tsx), [sign-up](../../app/sign-up/[[...sign-up]]/page.tsx) | Clerk components in the adapted Velzon auth shell |
@@ -32,11 +32,10 @@ sequenceDiagram
 ## Rules
 
 - No global roles. A user can organise one Equb and be a member of another.
-- **IDOR protection**: non-members receive *not found*, never *forbidden*, for Equb/contribution/payment ids.
-  Contributions are additionally checked for ownership (`member.userId === user.id`) before checkout.
+- **IDOR protection**: non-members receive *not found*, never *forbidden*, for Equb ids (pages, AI tools, sync).
 - Invite preview (`/join/[code]`) is the only way to see an Equb you are not in; it requires sign-in, is rate-limited
   (30/min/user) and codes are 8 chars from a 31-symbol alphabet (~8.5 × 10¹¹ combinations).
-- Organizer-only: start, reorder, record manual ETB payout. Member-only: contribute, release on-chain payout.
+- Organizer-only (enforced by the program via `has_one = organizer`): reorder seats, start. Member-only: contribute, release payout.
 - Wallet ownership is a separate proof — see [`../solana/README.md`](../solana/README.md#wallet-ownership).
 
 ## Configuration

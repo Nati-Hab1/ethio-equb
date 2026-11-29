@@ -3,11 +3,11 @@
 | | |
 |---|---|
 | **Project** | Equb |
-| **One-liner** | Equb brings Ethiopia's traditional rotating savings system into the digital age through transparent Solana-based escrow, accessible local payments, and AI-powered financial assistance. |
+| **One-liner** | Equb brings Ethiopia's traditional rotating savings system into the digital age through transparent Solana-based escrow and AI-powered financial assistance. |
 | **Event** | Dev3pack Global Hackathon 2026 (Solana University Hackathon), 27–29 Nov 2026 — Addis Ababa build station |
 | **Contract / program address** | `FFibFJ1gkF7Zpot6YvBuCYW1UyLXiSeTb3SZHp9s1sxM` (Solana **devnet**) — [Explorer](https://explorer.solana.com/address/FFibFJ1gkF7Zpot6YvBuCYW1UyLXiSeTb3SZHp9s1sxM?cluster=devnet) |
-| **Repository** | _add GitHub URL_ |
-| **Live link** | _add Vercel URL after deploy_ |
+| **Repository** | https://github.com/Nati-Hab1/ethio-equb |
+| **Live link** | https://ethio-equb-aeqb.onrender.com |
 | **Demo video** | _add YouTube/Loom URL (must be < 3:00)_ — script in [DEMO_GUIDE.md](DEMO_GUIDE.md#3-minute-video-script-hackathon-limit-under-3-minutes-strict) |
 
 ## Problem
@@ -22,8 +22,6 @@ members who stop paying after collecting are common failure modes.
 - **Solana Equbs**: contributions go to a vault owned by a Program Derived Address. The program enforces the amount,
   token, one contribution per member per round, a payout only to the pre-agreed recipient, only when the round is fully
   funded, and only once. The organizer cannot withdraw. Stalled rounds can be refunded to their contributors.
-- **ETB Equbs via Chapa**: members without crypto pay in Birr (telebirr, CBE Birr, cards). Payments count only after
-  server-side verification with Chapa. Clearly labelled: these funds are *not* secured by the smart contract.
 - **AI assistant**: answers "when do I pay / who hasn't paid / when do I collect" in English or Amharic from verified
   records through read-only tools; it can never move money.
 
@@ -34,7 +32,7 @@ state this in the product and docs.
 
 Families, coworkers, market traders (e.g. Merkato shop owners), diaspora groups saving together. Built around
 Ethiopian practice (fixed order, organizer role, weekly/monthly rounds, grace periods), local payment rails through
-Chapa, Amharic support, Addis Ababa timezone display, and ETB-first copy.
+an Amharic-capable assistant and Addis Ababa timezone display.
 
 ## Why Solana is necessary
 
@@ -64,7 +62,7 @@ microfinance institutions. None validated yet.
 
 ## Roadmap
 
-Chapa Transfers for ETB payouts; background chain indexer & scheduled reminders (SMS/Telegram); mobile (Solana
+A licensed local fiat on/off-ramp (ETB) once credentials and compliance allow; background chain indexer & scheduled reminders (SMS/Telegram); mobile (Solana
 Mobile / Seeker) client; devnet USDC → regulated stablecoin on mainnet after audit; optional collateral/insurance
 pools; multisig upgrade authority.
 
@@ -102,7 +100,7 @@ verification. Key signals listed (FAQ › "How are projects judged?"):
 | Product clarity | [landing](screenshots/general/landing-page-desktop.png), [dashboard](screenshots/dashboard/dashboard-overview.png), [DEMO_GUIDE](DEMO_GUIDE.md) |
 | Real-world impact | Problem/Solution above; honest limits in [SECURITY](SECURITY.md) |
 | Demo quality | [DEMO_GUIDE script](DEMO_GUIDE.md), [screenshots](screenshots/README.md) |
-| Deployment | devnet program; Vercel instructions ([DEMO_GUIDE](DEMO_GUIDE.md#deploying-to-vercel)) |
+| Deployment | devnet program; live app on Render ([DEMO_GUIDE](DEMO_GUIDE.md#deploying-to-render-current-deployment)) |
 | Repo quality | [AI_REVIEW_GUIDE](AI_REVIEW_GUIDE.md), module READMEs, [TEST_REPORT](TEST_REPORT.md) |
 | Solana/SDK depth | PDAs, SPL CPI with PDA signer, events, Anchor TS client, wallet adapter, server-side tx verification |
 
@@ -110,7 +108,8 @@ No scores are claimed.
 
 ### Independently chosen goals (not hackathon requirements)
 
-Chapa ETB payments, AI assistant (Gemini via Vercel AI SDK), Clerk, Neon, Amharic support, extensive docs.
+AI assistant (Gemini via Vercel AI SDK), Clerk, Neon, Amharic support, extensive docs. (A Chapa ETB payment model was
+built and later removed on 2026-11-29 because the Chapa API could not be used with the available credentials.)
 
 ## Submission checklist
 
@@ -119,10 +118,9 @@ Chapa ETB payments, AI assistant (Gemini via Vercel AI SDK), Clerk, Neon, Amhari
 - [x] Screenshots of the running app
 - [x] Tests run and reported
 - [x] Template & AI-assistance disclosure
-- [ ] Valid Chapa test key → run real ETB test payment, add receipt screenshot
-- [ ] Gemini API key → capture assistant responses (EN + AM)
-- [ ] Deploy to Vercel; add live link
-- [ ] Push to GitHub; add repo link
+- [x] Gemini API key → assistant responses captured (EN + AM)
+- [x] Deployed on Render: https://ethio-equb-aeqb.onrender.com
+- [x] Pushed to GitHub: https://github.com/Nati-Hab1/ethio-equb
 - [ ] Record < 3 min demo video
 - [ ] Submit in dashboard before the Sunday 29 Nov cutoff
 
@@ -132,7 +130,7 @@ Chapa ETB payments, AI assistant (Gemini via Vercel AI SDK), Clerk, Neon, Amhari
   (by Themesbrand), committed unchanged as the baseline (`087bdf7`). Reused: the vertical layout shell, sidebar/topbar
   structure, card/table/form styling patterns, auth-page layout, FAQ accordion, the `recharts` and `lucide-react`
   dependencies. Removed: ~90 demo routes and all demo components. Everything Equb-specific — schema, services, program,
-  Solana/Chapa/AI integrations, pages, tests and docs — was written during the hackathon.
+  Solana/AI integrations, pages, tests and docs — was written during the hackathon.
 - **AI assistance**: the implementation was produced with an AI coding assistant (Claude Code) under the team's direction;
   the hackathon FAQ permits AI-generated code provided the team understands and can explain it.
 

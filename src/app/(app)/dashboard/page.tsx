@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarClock, CheckCircle2, Coins, HandCoins, ListOrdered, PlusCircle, UserPlus, Wallet } from "lucide-react";
+import { CalendarClock, CheckCircle2, HandCoins, ListOrdered, PlusCircle, UserPlus, Wallet } from "lucide-react";
 import PageHeader from "@/components/layout/PageHeader";
 import { DemoBadge, EmptyState, Money, ProgressBar, StatCard, StatusBadge, formatDate } from "@/components/ui";
 import ContributionChart from "@/components/equb/ContributionChart";
@@ -20,7 +20,7 @@ export default async function DashboardPage() {
     <>
       <PageHeader
         title={`Selam, ${firstName}`}
-        subtitle="Your Equb savings at a glance. ETB and EQUSD are always shown separately."
+        subtitle="Your Equb savings at a glance. All Equbs settle on Solana devnet in EQUSD."
         actions={
           <>
             <Link href="/join" className="btn btn-outline">
@@ -33,15 +33,9 @@ export default async function DashboardPage() {
         }
       />
 
-      <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard label="Active Equbs" value={d.activeCount} hint={`${d.openCount} forming`} icon={ListOrdered} />
         <StatCard label="Completed Equbs" value={d.completedCount} icon={CheckCircle2} />
-        <StatCard
-          label="Contributed (ETB)"
-          value={<Money amount={d.totals.ETB} currency="ETB" />}
-          hint="Verified Chapa payments"
-          icon={Coins}
-        />
         <StatCard
           label="Contributed (EQUSD)"
           value={<Money amount={d.totals.EQUSD} currency="EQUSD" />}
@@ -94,7 +88,7 @@ export default async function DashboardPage() {
                         </td>
                         <td className="text-right">
                           <Link
-                            href={c.paymentModel === "chapa_etb" ? `/contributions/${c.id}/checkout` : `/equbs/${c.equbId}#contribute`}
+                            href={`/equbs/${c.equbId}#contribute`}
                             className="btn btn-primary btn-sm"
                           >
                             Pay
@@ -144,7 +138,7 @@ export default async function DashboardPage() {
                     <span>
                       <Money amount={e.contributionAmount} currency={e.currency} /> · {e.frequency}
                     </span>
-                    <span>{e.paymentModel === "solana_spl" ? "Solana escrow" : "Chapa ETB"}</span>
+                    <span>Solana escrow</span>
                     {e.myPayoutPosition && <span>Your payout: round {e.myPayoutPosition}</span>}
                   </div>
                   {e.status === "active" ? (
@@ -197,7 +191,7 @@ export default async function DashboardPage() {
           </div>
           <div className="card-body">
             <ContributionChart
-              data={d.months.map((m) => ({ label: m.label, ETB: m.ETB.toString(), EQUSD: m.EQUSD.toString() }))}
+              data={d.months.map((m) => ({ label: m.label, EQUSD: m.EQUSD.toString() }))}
             />
           </div>
         </div>

@@ -1,27 +1,23 @@
 /**
- * ETB Equb lifecycle against a real (PGlite) Postgres with production migrations.
- * Chapa HTTP is mocked here; these tests prove OUR logic (validation,
- * idempotency, authorization, round progression), not Chapa's API.
+ * Equb round engine + authorization against a real (PGlite) Postgres with the
+ * production migrations.
+ *
+ * In production these service functions are called by the chain sync
+ * (src/lib/solana/sync.ts) after it has verified on-chain transactions. Here
+ * they are called directly so the engine's invariants (rounds, settlement,
+ * payout, completion, idempotency) are tested without a validator. The
+ * end-to-end chain path is covered by tests/solana/sync.test.ts.
  */
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { and, eq } from "drizzle-orm";
+import { beforeEach, describe, expect, it } from "vitest";
+import { and, asc, eq } from "drizzle-orm";
 import { createTestDb, createUser } from "../helpers/db";
 import * as schema from "@/lib/db/schema";
 import { createEqubSchema } from "@/lib/validation/schemas";
 
-const chapaMock = vi.hoisted(() => ({
-  verify: vi.fn(),
-  initialize: vi.fn(async () => "https://checkout.chapa.co/checkout/payment/test-session"),
-}));
-vi.mock("@/lib/payments/chapa/client", () => ({
-  chapaVerify: chapaMock.verify,
-  chapaInitialize: chapaMock.initialize,
-  chapaConfigured: () => true,
-  chapaTestMode: () => true,
-}));
+process.env.NEXT_PUBLIC_EQUB_TOKEN_MINT = "8aXjKCRRZfvjnXccGreLddyhZaG3e6Tu6QEgJgSADSiY";
 
 const svc = await import("@/lib/equb/service");
-const chapa = await import("@/lib/payments/chapa/service");
+const { getDb } = await import("@/lib/db/client");
 const { getEqubDetail, getDashboard } = await import("@/lib/equb/queries");
 const { getEqubAccess } = await import("@/lib/auth/authorization");
 
@@ -30,73 +26,89 @@ let db: Db;
 
 const input = (over: Partial<Record<string, unknown>> = {}) =>
   createEqubSchema.parse({
-    name: "Merkato Traders Equb",
-    description: "Monthly savings among shop owners",
-    paymentModel: "chapa_etb",
-    contributionAmount: "1000",
-    frequency: "monthly",
+    name: "Bole Friends Equb",
+    description: "Weekly savings among friends",
+    contributionAmount: "25",
+    frequency: "weekly",
     maxMembers: 3,
-    graceDays: 2,
+    graceDays: 1,
     startDate: "2026-12-01",
     ...over,
   });
 
-async function setupFullEqub() {
+const WALLET = "CiRDZPE6cXSPeruYXd4GjM18dWNv9m16xHF4EDM9LedD";
+
+/** Organizer + 2 members seated in order, mirroring what chain sync writes after join txs. */
+async function setupOpenEqub() {
   const organizer = await createUser(db, "Abebe Kebede");
   const m2 = await createUser(db, "Tigist Alemu");
   const m3 = await createUser(db, "Dawit Haile");
-  const equb = await svc.createEqub(organizer, input());
-  await svc.joinEtbEqub(m2, equb.inviteCode);
-  await svc.joinEtbEqub(m3, equb.inviteCode);
+  const equb = await svc.createEqub(organizer, input(), WALLET);
+  await db.update(schema.equbs).set({ status: "open" }).where(eq(schema.equbs.id, equb.id));
+  for (const [i, u] of [organizer, m2, m3].entries()) {
+    await db.insert(schema.equbMembers).values({ equbId: equb.id, userId: u.id, payoutPosition: i + 1, walletAddress: `wallet-${i + 1}` });
+  }
   return { organizer, m2, m3, equb };
 }
 
-function chapaSuccess(txRef: string, amount: number | string = 1000) {
-  return { status: "success", amount, currency: "ETB", tx_ref: txRef, reference: "APtest123", payment_method: "telebirr" };
+async function start(equbId: string) {
+  await getDb().transaction(async (tx) => {
+    const [e] = await tx.select().from(schema.equbs).where(eq(schema.equbs.id, equbId));
+    const members = await tx.select().from(schema.equbMembers).where(eq(schema.equbMembers.equbId, equbId)).orderBy(asc(schema.equbMembers.payoutPosition));
+    await svc.activateEqubRounds(tx, e, members, new Date("2026-12-01T09:00:00Z"));
+  });
+}
+
+async function roundOf(equbId: string, n: number) {
+  return (await db.query.rounds.findFirst({
+    where: and(eq(schema.rounds.equbId, equbId), eq(schema.rounds.roundNumber, n)),
+    with: { contributions: true },
+  }))!;
+}
+
+const settle = (contributionId: string) => getDb().transaction((tx) => svc.settleContribution(tx, contributionId, new Date()));
+
+async function payout(equbId: string, n: number, sig = `sig-${equbId.slice(0, 6)}-${n}`) {
+  await getDb().transaction(async (tx) => {
+    const [e] = await tx.select().from(schema.equbs).where(eq(schema.equbs.id, equbId));
+    const r = await tx.query.rounds.findFirst({ where: and(eq(schema.rounds.equbId, equbId), eq(schema.rounds.roundNumber, n)) });
+    await svc.recordPayoutAndAdvance(tx, e, r!, { solanaSignature: sig, at: new Date() });
+  });
 }
 
 beforeEach(async () => {
   db = await createTestDb();
-  chapaMock.verify.mockReset();
 });
 
-describe("create & join", () => {
-  it("creates an ETB Equb with the organizer as member #1 and an invite code", async () => {
+describe("create", () => {
+  it("creates a Solana Equb awaiting on-chain setup, with seed, mint and invite code", async () => {
     const organizer = await createUser(db);
-    const equb = await svc.createEqub(organizer, input());
-    expect(equb.status).toBe("open");
-    expect(equb.contributionAmount).toBe(100_000n);
+    const equb = await svc.createEqub(organizer, input(), WALLET);
+    expect(equb.status).toBe("pending_chain");
+    expect(equb.paymentModel).toBe("solana_spl");
+    expect(equb.currency).toBe("EQUSD");
+    expect(equb.contributionAmount).toBe(25_000_000n);
+    expect(equb.solanaEqubSeed).not.toBeNull();
+    expect(equb.solanaMint).toBe(process.env.NEXT_PUBLIC_EQUB_TOKEN_MINT);
     expect(equb.inviteCode).toMatch(/^[A-Z0-9]{8}$/);
-    const members = await db.select().from(schema.equbMembers).where(eq(schema.equbMembers.equbId, equb.id));
-    expect(members).toHaveLength(1);
-    expect(members[0].payoutPosition).toBe(1);
+    // Membership is created by chain sync, never by the app.
+    expect(await db.$count(schema.equbMembers, eq(schema.equbMembers.equbId, equb.id))).toBe(0);
   });
 
-  it("rejects duplicate membership", async () => {
-    const { m2, equb } = await setupFullEqub();
-    await expect(svc.joinEtbEqub(m2, equb.inviteCode)).rejects.toThrow(/already a member/);
+  it("requires a verified organizer wallet", async () => {
+    const organizer = await createUser(db);
+    await expect(svc.createEqub(organizer, input())).rejects.toThrow(/Verify a Solana wallet/);
   });
 
-  it("rejects joining a full group", async () => {
-    const { equb } = await setupFullEqub();
-    const late = await createUser(db, "Late Joiner");
-    await expect(svc.joinEtbEqub(late, equb.inviteCode)).rejects.toThrow(/full/);
-  });
-
-  it("rejects an unknown invite code", async () => {
-    const u = await createUser(db);
-    await expect(svc.joinEtbEqub(u, "ZZZZZZZZ")).rejects.toThrow(/No Equb/);
-  });
-
-  it("database rejects mixed currency/payment model", async () => {
+  it("database rejects non-Solana Equbs and Equbs without seed/mint", async () => {
     const u = await createUser(db);
     await expect(
       db.insert(schema.equbs).values({
         organizerId: u.id,
-        name: "bad",
+        name: "no seed",
         contributionAmount: 1n,
         currency: "EQUSD",
-        paymentModel: "chapa_etb",
+        paymentModel: "solana_spl",
         frequency: "weekly",
         maxMembers: 2,
         startDate: new Date(),
@@ -105,175 +117,86 @@ describe("create & join", () => {
       }),
     ).rejects.toThrow();
   });
+
+  it("database rejects duplicate membership", async () => {
+    const { m2, equb } = await setupOpenEqub();
+    await expect(db.insert(schema.equbMembers).values({ equbId: equb.id, userId: m2.id, payoutPosition: 9 })).rejects.toThrow();
+  });
 });
 
 describe("authorization (per-Equb roles, IDOR)", () => {
   it("non-members get NOT_FOUND for an Equb id", async () => {
-    const { equb } = await setupFullEqub();
+    const { equb } = await setupOpenEqub();
     const stranger = await createUser(db, "Stranger");
     await expect(getEqubAccess(equb.id, stranger)).rejects.toMatchObject({ code: "NOT_FOUND" });
     await expect(getEqubDetail(equb.id, stranger)).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 
-  it("only the organizer can start or reorder", async () => {
-    const { m2, equb } = await setupFullEqub();
-    await expect(svc.startEtbEqub(m2, equb.id)).rejects.toMatchObject({ code: "FORBIDDEN" });
-    const ids = (await svc.listMemberIdsInOrder(equb.id)).map((r) => r.id);
-    await expect(svc.setEtbPayoutOrder(m2, equb.id, ids.reverse())).rejects.toMatchObject({ code: "FORBIDDEN" });
+  it("members and organizer get the right roles", async () => {
+    const { organizer, m2, equb } = await setupOpenEqub();
+    expect(await getEqubAccess(equb.id, organizer)).toMatchObject({ isOrganizer: true, isMember: true });
+    expect(await getEqubAccess(equb.id, m2)).toMatchObject({ isOrganizer: false, isMember: true });
   });
 
-  it("a member cannot pay someone else's contribution", async () => {
-    const { organizer, m2, equb } = await setupFullEqub();
-    await svc.startEtbEqub(organizer, equb.id);
-    const all = await db.query.contributions.findMany({
-      where: eq(schema.contributions.equbId, equb.id),
-      with: { member: true },
-    });
-    const organizersContribution = all.find((c) => c.member.userId === organizer.id)!;
-    await expect(chapa.initializeContributionPayment(m2, organizersContribution.id)).rejects.toMatchObject({
-      code: "NOT_FOUND",
-    });
+  it("invite preview finds the Equb only by its exact code", async () => {
+    const { equb } = await setupOpenEqub();
+    expect((await svc.getInvitePreview(equb.inviteCode))?.id).toBe(equb.id);
+    expect(await svc.getInvitePreview("ZZZZZZZZ")).toBeNull();
   });
 });
 
-describe("payout order and start", () => {
-  it("organizer can permute payout order before start; invalid permutations rejected", async () => {
-    const { organizer, equb } = await setupFullEqub();
-    const ids = (await svc.listMemberIdsInOrder(equb.id)).map((r) => r.id);
-    await svc.setEtbPayoutOrder(organizer, equb.id, [ids[2], ids[0], ids[1]]);
-    const after = (await svc.listMemberIdsInOrder(equb.id)).map((r) => r.id);
-    expect(after).toEqual([ids[2], ids[0], ids[1]]);
-    await expect(svc.setEtbPayoutOrder(organizer, equb.id, [ids[0], ids[0], ids[1]])).rejects.toThrow(/exactly once/);
-  });
-
-  it("cannot start before the group is full", async () => {
-    const organizer = await createUser(db);
-    const equb = await svc.createEqub(organizer, input());
-    await expect(svc.startEtbEqub(organizer, equb.id)).rejects.toThrow(/Waiting for members/);
-  });
-
-  it("start generates N rounds and N×N obligations, then locks order and joining", async () => {
-    const { organizer, equb } = await setupFullEqub();
-    await svc.startEtbEqub(organizer, equb.id);
+describe("round engine (called by chain sync)", () => {
+  it("start generates N rounds and N×N obligations with the full pot per round", async () => {
+    const { equb } = await setupOpenEqub();
+    await start(equb.id);
     const rounds = await db.select().from(schema.rounds).where(eq(schema.rounds.equbId, equb.id));
-    const contribs = await db.select().from(schema.contributions).where(eq(schema.contributions.equbId, equb.id));
     expect(rounds).toHaveLength(3);
-    expect(contribs).toHaveLength(9);
-    expect(rounds.every((r) => r.expectedAmount === 300_000n)).toBe(true);
-    await expect(svc.startEtbEqub(organizer, equb.id)).rejects.toThrow(/already started/);
-    const ids = (await svc.listMemberIdsInOrder(equb.id)).map((r) => r.id);
-    await expect(svc.setEtbPayoutOrder(organizer, equb.id, ids.reverse())).rejects.toThrow(/locked/);
-  });
-});
-
-describe("Chapa settlement + round progression", () => {
-  async function startedEqub() {
-    const ctx = await setupFullEqub();
-    await svc.startEtbEqub(ctx.organizer, ctx.equb.id);
-    const round1 = await db.query.rounds.findFirst({
-      where: and(eq(schema.rounds.equbId, ctx.equb.id), eq(schema.rounds.roundNumber, 1)),
-      with: { contributions: { with: { member: true } } },
-    });
-    return { ...ctx, round1: round1! };
-  }
-
-  async function payViaChapa(userId: string, contributionId: string, verifyPayload?: (ref: string) => unknown) {
-    const user = (await db.query.users.findFirst({ where: eq(schema.users.id, userId) }))!;
-    const { txRef } = await chapa.initializeContributionPayment(user, contributionId);
-    chapaMock.verify.mockImplementation(async (ref: string) => (verifyPayload ? verifyPayload(ref) : chapaSuccess(ref)));
-    return { txRef, result: await chapa.verifyAndSettlePayment(txRef) };
-  }
-
-  it("does not settle when Chapa reports pending / not found", async () => {
-    const { round1 } = await startedEqub();
-    const c = round1.contributions[0];
-    const { result } = await payViaChapa(c.member.userId, c.id, () => null);
-    expect(result.status).toBe("pending");
-    const after = await db.query.contributions.findFirst({ where: eq(schema.contributions.id, c.id) });
-    expect(after!.status).toBe("unpaid");
+    expect(await db.$count(schema.contributions, eq(schema.contributions.equbId, equb.id))).toBe(9);
+    expect(rounds.every((r) => r.expectedAmount === 75_000_000n)).toBe(true);
+    const e = await db.query.equbs.findFirst({ where: eq(schema.equbs.id, equb.id) });
+    expect(e).toMatchObject({ status: "active", currentRound: 1 });
   });
 
-  it("rejects amount mismatch and wrong currency", async () => {
-    const { round1 } = await startedEqub();
-    const c = round1.contributions[0];
-    const { result } = await payViaChapa(c.member.userId, c.id, (ref) => chapaSuccess(ref, "999.99"));
-    expect(result.status).toBe("failed");
-    const c2 = round1.contributions[1];
-    const r2 = await payViaChapa(c2.member.userId, c2.id, (ref) => ({ ...chapaSuccess(ref), currency: "USD" }));
-    expect(r2.result.status).toBe("failed");
+  it("settles each contribution once (idempotent re-sync)", async () => {
+    const { equb } = await setupOpenEqub();
+    await start(equb.id);
+    const r1 = await roundOf(equb.id, 1);
+    expect(await settle(r1.contributions[0].id)).toBe(true);
+    expect(await settle(r1.contributions[0].id)).toBe(false);
+    expect((await roundOf(equb.id, 1)).confirmedAmount).toBe(25_000_000n);
   });
 
-  it("settles a verified payment exactly once (idempotent webhook/callback)", async () => {
-    const { round1 } = await startedEqub();
-    const c = round1.contributions[0];
-    const { txRef, result } = await payViaChapa(c.member.userId, c.id);
-    expect(result.status).toBe("success");
-    // Webhook retries + callback + return page all re-run verification:
-    expect((await chapa.verifyAndSettlePayment(txRef)).status).toBe("success");
-    expect((await chapa.verifyAndSettlePayment(txRef)).status).toBe("success");
-    const r = await db.query.rounds.findFirst({ where: eq(schema.rounds.id, round1.id) });
-    expect(r!.confirmedAmount).toBe(100_000n); // counted once
+  it("refuses to settle a future round's contribution", async () => {
+    const { equb } = await setupOpenEqub();
+    await start(equb.id);
+    const r2 = await roundOf(equb.id, 2);
+    await expect(settle(r2.contributions[0].id)).rejects.toThrow(/not for the current round/);
   });
 
-  it("refuses a new checkout for an already-paid contribution", async () => {
-    const { round1 } = await startedEqub();
-    const c = round1.contributions[0];
-    await payViaChapa(c.member.userId, c.id);
-    const user = (await db.query.users.findFirst({ where: eq(schema.users.id, c.member.userId) }))!;
-    await expect(chapa.initializeContributionPayment(user, c.id)).rejects.toThrow(/already paid/);
-  });
-
-  it("marks a second successful payment for the same obligation as duplicate", async () => {
-    const { round1 } = await startedEqub();
-    const c = round1.contributions[0];
-    const user = (await db.query.users.findFirst({ where: eq(schema.users.id, c.member.userId) }))!;
-    chapaMock.verify.mockResolvedValue(null);
-    const a = await chapa.initializeContributionPayment(user, c.id);
-    const b = await chapa.initializeContributionPayment(user, c.id); // user opened two tabs
-    chapaMock.verify.mockImplementation(async (ref: string) => chapaSuccess(ref));
-    expect((await chapa.verifyAndSettlePayment(a.txRef)).status).toBe("success");
-    expect((await chapa.verifyAndSettlePayment(b.txRef)).status).toBe("duplicate");
-    const r = await db.query.rounds.findFirst({ where: eq(schema.rounds.id, round1.id) });
-    expect(r!.confirmedAmount).toBe(100_000n);
-  });
-
-  it("blocks premature payout, then pays out and advances after all contributions", async () => {
-    const { organizer, equb, round1 } = await startedEqub();
-    await expect(svc.recordManualEtbPayout(organizer, equb.id, 1, "TB-REF-1")).rejects.toThrow(/every contribution/);
-
-    for (const c of round1.contributions) await payViaChapa(c.member.userId, c.id);
-    const ready = await db.query.rounds.findFirst({ where: eq(schema.rounds.id, round1.id) });
-    expect(ready!.status).toBe("payout_ready");
-
-    await svc.recordManualEtbPayout(organizer, equb.id, 1, "TB-REF-1");
-    await expect(svc.recordManualEtbPayout(organizer, equb.id, 1, "TB-REF-1")).rejects.toThrow();
+  it("blocks premature payout, then pays out once and advances", async () => {
+    const { equb } = await setupOpenEqub();
+    await start(equb.id);
+    const r1 = await roundOf(equb.id, 1);
+    await settle(r1.contributions[0].id);
+    await expect(payout(equb.id, 1)).rejects.toThrow(/every contribution/);
+    for (const c of r1.contributions.slice(1)) await settle(c.id);
+    expect((await roundOf(equb.id, 1)).status).toBe("payout_ready");
+    await payout(equb.id, 1, "sig-round-1");
+    await expect(payout(equb.id, 1, "sig-round-1-again")).rejects.toThrow();
     const e = await db.query.equbs.findFirst({ where: eq(schema.equbs.id, equb.id) });
     expect(e!.currentRound).toBe(2);
+    expect((await roundOf(equb.id, 2)).status).toBe("collecting");
     const p = await db.select().from(schema.payouts).where(eq(schema.payouts.equbId, equb.id));
     expect(p).toHaveLength(1);
-    expect(p[0].method).toBe("manual_etb");
-  });
-
-  it("cannot pay a future round's contribution", async () => {
-    const { equb } = await startedEqub();
-    const round2 = await db.query.rounds.findFirst({
-      where: and(eq(schema.rounds.equbId, equb.id), eq(schema.rounds.roundNumber, 2)),
-      with: { contributions: { with: { member: true } } },
-    });
-    const c = round2!.contributions[0];
-    const user = (await db.query.users.findFirst({ where: eq(schema.users.id, c.member.userId) }))!;
-    await expect(chapa.initializeContributionPayment(user, c.id)).rejects.toThrow(/current round/);
+    expect(p[0]).toMatchObject({ method: "solana_program", solanaSignature: "sig-round-1" });
   });
 
   it("runs a full Equb to completion; every member paid exactly once", async () => {
-    const { organizer, equb } = await startedEqub();
+    const { organizer, equb } = await setupOpenEqub();
+    await start(equb.id);
     for (let n = 1; n <= 3; n++) {
-      const round = await db.query.rounds.findFirst({
-        where: and(eq(schema.rounds.equbId, equb.id), eq(schema.rounds.roundNumber, n)),
-        with: { contributions: { with: { member: true } } },
-      });
-      for (const c of round!.contributions) await payViaChapa(c.member.userId, c.id);
-      await svc.recordManualEtbPayout(organizer, equb.id, n, `REF-${n}`);
+      for (const c of (await roundOf(equb.id, n)).contributions) await settle(c.id);
+      await payout(equb.id, n);
     }
     const e = await db.query.equbs.findFirst({ where: eq(schema.equbs.id, equb.id) });
     expect(e!.status).toBe("completed");
@@ -281,7 +204,15 @@ describe("Chapa settlement + round progression", () => {
     expect(new Set(payouts.map((p) => p.recipientMemberId)).size).toBe(3);
     const dash = await getDashboard(organizer);
     expect(dash.completedCount).toBe(1);
-    expect(dash.totals.ETB).toBe(300_000n); // organizer paid 3 x 1,000 ETB
-    expect(dash.totals.EQUSD).toBe(0n); // currencies never mixed
+  });
+
+  it("notifies members idempotently (no duplicate notifications on re-sync)", async () => {
+    const { organizer, equb } = await setupOpenEqub();
+    await start(equb.id);
+    for (const c of (await roundOf(equb.id, 1)).contributions) await settle(c.id);
+    const count = () => db.$count(schema.notifications, eq(schema.notifications.userId, organizer.id));
+    const before = await count();
+    for (const c of (await roundOf(equb.id, 1)).contributions) await settle(c.id); // re-sync
+    expect(await count()).toBe(before);
   });
 });

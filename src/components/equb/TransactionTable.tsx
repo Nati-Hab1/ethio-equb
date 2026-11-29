@@ -4,13 +4,7 @@ import { Badge, DemoBadge, EmptyState, Money, StatusBadge, formatDate } from "@/
 import type { TransactionRow } from "@/lib/equb/queries";
 import { explorerTxUrl, shortAddress } from "@/lib/solana/config";
 
-const providerLabel = {
-  chapa: { text: "Chapa (ETB)", tone: "info" as const },
-  solana: { text: "Solana devnet", tone: "gold" as const },
-  manual: { text: "Manual record", tone: "neutral" as const },
-};
-
-/** Contribution payments and received payouts, with provider-specific proof links. */
+/** Contribution payments and received payouts, each with its Solana Explorer proof link. */
 export default function TransactionTable({ rows, compact = false }: { rows: TransactionRow[]; compact?: boolean }) {
   if (rows.length === 0) {
     return (
@@ -37,7 +31,6 @@ export default function TransactionTable({ rows, compact = false }: { rows: Tran
         </thead>
         <tbody>
           {rows.map((t) => {
-            const p = providerLabel[t.provider];
             return (
               <tr key={`${t.kind}-${t.id}`}>
                 <td className="whitespace-nowrap">{formatDate(t.createdAt, !compact)}</td>
@@ -59,16 +52,10 @@ export default function TransactionTable({ rows, compact = false }: { rows: Tran
                   <Money amount={t.amount} currency={t.currency} className={t.kind === "payout" ? "font-medium text-[var(--eq-primary)]" : ""} />
                 </td>
                 <td>
-                  <Badge tone={p.tone}>{p.text}</Badge>
-                  {t.paymentMethod && t.provider === "chapa" && (
-                    <span className="block text-[0.6875rem] text-[var(--eq-muted)]">{t.paymentMethod}</span>
-                  )}
+                  <Badge tone="gold">Solana devnet</Badge>
                 </td>
                 <td>
                   <StatusBadge status={t.status} />
-                  {t.provider === "manual" && (
-                    <span className="block text-[0.6875rem] text-[var(--eq-muted)]">Organizer-recorded, not verified</span>
-                  )}
                 </td>
                 {!compact && (
                   <td className="text-[0.75rem]">
@@ -76,12 +63,6 @@ export default function TransactionTable({ rows, compact = false }: { rows: Tran
                       <a href={explorerTxUrl(t.solanaSignature)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[var(--eq-primary)]">
                         {shortAddress(t.solanaSignature, 6)} <ExternalLink size={12} aria-hidden />
                       </a>
-                    ) : t.provider === "chapa" && t.reference ? (
-                      <Link href={`/payments/result?tx_ref=${t.reference}`} className="text-[var(--eq-primary)]">
-                        Receipt
-                      </Link>
-                    ) : t.reference ? (
-                      <span className="text-[var(--eq-muted)]">Ref: {t.reference}</span>
                     ) : (
                       "—"
                     )}

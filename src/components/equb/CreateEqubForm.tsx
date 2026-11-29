@@ -2,7 +2,7 @@
 
 import { useActionState, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check, Coins, Wallet } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Wallet } from "lucide-react";
 import { createEqubAction, type CreateEqubState } from "@/app/(app)/equbs/actions";
 import { formatMoney, parseAmount, potPerRound, type Currency } from "@/lib/equb/money";
 import { buildSchedule, FREQUENCY_LABEL, type Frequency } from "@/lib/equb/schedule";
@@ -10,9 +10,9 @@ import { formatDate } from "@/lib/format";
 
 const STEPS = ["Group details", "Contributions", "Review & create"] as const;
 
-type Props = { hasVerifiedWallet: boolean; solanaReady: boolean; chapaReady: boolean };
+type Props = { hasVerifiedWallet: boolean; solanaReady: boolean };
 
-export default function CreateEqubForm({ hasVerifiedWallet, solanaReady, chapaReady }: Props) {
+export default function CreateEqubForm({ hasVerifiedWallet, solanaReady }: Props) {
   const [state, formAction, pending] = useActionState<CreateEqubState, FormData>(createEqubAction, {});
   const [step, setStep] = useState(0);
   const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
@@ -20,7 +20,6 @@ export default function CreateEqubForm({ hasVerifiedWallet, solanaReady, chapaRe
     name: "",
     description: "",
     rules: "Contributions are due by the end of each round. Payout order is fixed before the Equb starts.",
-    paymentModel: (solanaReady ? "solana_spl" : "chapa_etb") as "solana_spl" | "chapa_etb",
     contributionAmount: "",
     frequency: "monthly" as Frequency,
     maxMembers: "4",
@@ -30,7 +29,7 @@ export default function CreateEqubForm({ hasVerifiedWallet, solanaReady, chapaRe
   const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setV((s) => ({ ...s, [k]: e.target.value }));
 
-  const currency: Currency = v.paymentModel === "chapa_etb" ? "ETB" : "EQUSD";
+  const currency: Currency = "EQUSD";
   const calc = useMemo(() => {
     const n = Number(v.maxMembers);
     let amount: bigint | null = null;
@@ -47,7 +46,7 @@ export default function CreateEqubForm({ hasVerifiedWallet, solanaReady, chapaRe
   const fe = state.fieldErrors ?? {};
   const err = (k: string) => fe[k]?.[0];
   const step0Valid = v.name.trim().length >= 3;
-  const step1Valid = !!calc && (v.paymentModel === "chapa_etb" || hasVerifiedWallet);
+  const step1Valid = !!calc && hasVerifiedWallet && solanaReady;
 
   return (
     <form action={formAction} className="card" noValidate>
@@ -107,40 +106,25 @@ export default function CreateEqubForm({ hasVerifiedWallet, solanaReady, chapaRe
 
         {step === 1 && (
           <>
-            <fieldset className="m-0 border-0 p-0">
-              <legend className="label">Payment method (one currency per Equb)</legend>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {[
-                  { id: "solana_spl", icon: Wallet, title: "Solana escrow (EQUSD)", text: "Contributions held by the Equb program on Solana devnet. Payouts released on-chain. Needs a verified wallet.", ok: solanaReady },
-                  { id: "chapa_etb", icon: Coins, title: "Ethiopian Birr via Chapa", text: "Pay with telebirr, CBE Birr or card through Chapa. Verified off-chain ledger; payouts recorded by the organizer.", ok: chapaReady },
-                ].map((o) => (
-                  <label
-                    key={o.id}
-                    className={`flex cursor-pointer gap-3 rounded-lg border p-4 ${v.paymentModel === o.id ? "border-[var(--eq-primary)] bg-[var(--eq-primary-soft)]" : "border-[var(--eq-border)]"} ${!o.ok ? "opacity-60" : ""}`}
-                  >
-                    <input type="radio" name="paymentModelChoice" value={o.id} checked={v.paymentModel === o.id} disabled={!o.ok} onChange={() => setV((s) => ({ ...s, paymentModel: o.id as typeof s.paymentModel }))} className="mt-1 accent-[var(--eq-primary)]" />
-                    <span>
-                      <span className="flex items-center gap-1.5 font-medium text-[var(--eq-heading)]">
-                        <o.icon size={15} aria-hidden /> {o.title}
-                      </span>
-                      <span className="mt-1 block text-[0.75rem] text-[var(--eq-muted)]">{o.text}</span>
-                      {!o.ok && <span className="mt-1 block text-[0.75rem] text-[var(--eq-warning)]">Not configured on this server.</span>}
-                    </span>
-                  </label>
-                ))}
+            <div className="flex gap-3 rounded-lg border border-[var(--eq-primary)] bg-[var(--eq-primary-soft)] p-4">
+              <Wallet size={16} className="mt-0.5 shrink-0 text-[var(--eq-primary)]" aria-hidden />
+              <div className="text-[0.8125rem]">
+                <p className="m-0 font-medium text-[var(--eq-heading)]">Solana escrow (EQUSD on devnet)</p>
+                <p className="m-0 mt-1 text-[0.75rem] text-[var(--eq-muted)]">Contributions are held by the Equb program, not by you. Payouts are released on-chain to the scheduled member. Members need a verified Solana wallet.</p>
               </div>
-              {v.paymentModel === "solana_spl" && !hasVerifiedWallet && (
-                <p className="field-error">
-                  Verify a Solana wallet first in <Link href="/settings#wallet">Settings</Link>. Your wallet will create the on-chain Equb.
-                </p>
-              )}
-            </fieldset>
+            </div>
+            {!solanaReady && <p className="field-error">Solana is not configured on this server (program ID / token mint).</p>}
+            {solanaReady && !hasVerifiedWallet && (
+              <p className="field-error">
+                Verify a Solana wallet first in <Link href="/settings#wallet">Settings</Link>. Your wallet will create the on-chain Equb.
+              </p>
+            )}
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label className="label" htmlFor="amount">Contribution per member ({currency})</label>
-                <input id="amount" className="input tabular" inputMode="decimal" value={v.contributionAmount} onChange={set("contributionAmount")} placeholder={currency === "ETB" ? "1000" : "25"} aria-invalid={!!err("contributionAmount")} aria-describedby="amount-help" />
-                <p id="amount-help" className="help">{currency === "ETB" ? "Between 10 and 10,000,000 ETB." : "EQUSD is a devnet demo token with no real value."}</p>
+                <input id="amount" className="input tabular" inputMode="decimal" value={v.contributionAmount} onChange={set("contributionAmount")} placeholder="25" aria-invalid={!!err("contributionAmount")} aria-describedby="amount-help" />
+                <p id="amount-help" className="help">EQUSD is a devnet demo token with no real value.</p>
                 {err("contributionAmount") && <p className="field-error">{err("contributionAmount")}</p>}
               </div>
               <div>
@@ -207,10 +191,8 @@ export default function CreateEqubForm({ hasVerifiedWallet, solanaReady, chapaRe
             </div>
             <div className="rounded-lg border border-[var(--eq-border)] p-4 text-[0.8125rem]">
               <p className="m-0 font-medium text-[var(--eq-heading)]">{v.name}</p>
-              <p className="mt-1 mb-0 text-[var(--eq-muted)]">{v.paymentModel === "solana_spl" ? "Solana escrow · EQUSD (devnet)" : "Chapa · ETB"} · grace {v.graceDays} day(s)</p>
-              {v.paymentModel === "solana_spl" && (
-                <p className="mt-2 mb-0 text-[0.75rem] text-[var(--eq-muted)]">After creating, you will sign one transaction to create the Equb account and its escrow vault on Solana devnet.</p>
-              )}
+              <p className="mt-1 mb-0 text-[var(--eq-muted)]">Solana escrow · EQUSD (devnet) · grace {v.graceDays} day(s)</p>
+              <p className="mt-2 mb-0 text-[0.75rem] text-[var(--eq-muted)]">After creating, you will sign one transaction to create the Equb account and its escrow vault on Solana devnet.</p>
             </div>
           </>
         )}

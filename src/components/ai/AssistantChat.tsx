@@ -2,16 +2,18 @@
 
 import { useState } from "react";
 import { useChat } from "@ai-sdk/react";
+import { DefaultChatTransport } from "ai";
 import { Bot, SendHorizonal, User, Wrench } from "lucide-react";
 import { Badge } from "@/components/ui";
+import MessageText from "./MessageText";
 
 const SUGGESTIONS = [
   "When is my next contribution due?",
   "How many members have paid this round?",
   "Why hasn't the current round been paid out yet?",
   "Summarize my Equb activity.",
-  "What is the difference between ETB and Solana Equbs?",
-  "I earn 12,000 ETB a month. Can I afford 1,000 ETB weekly?",
+  "Who still has to pay this round?",
+  "My budget is 200 EQUSD a month. Can I afford 25 EQUSD weekly?",
   "ዕቁብ እንዴት ይሰራል?",
   "የሚቀጥለው ክፍያዬ መቼ ነው?",
 ];
@@ -25,8 +27,9 @@ const TOOL_LABEL: Record<string, string> = {
 };
 
 /** Streaming chat UI (AI SDK useChat). Tool calls are shown so users see what data was read. */
-export default function AssistantChat({ model }: { model: string }) {
-  const { messages, sendMessage, status, error } = useChat({});
+export default function AssistantChat({ model, fallbackModel }: { model: string; fallbackModel: string }) {
+  // The route lives at /api/ai/chat (useChat's default would be /api/chat, which doesn't exist).
+  const { messages, sendMessage, status, error } = useChat({ transport: new DefaultChatTransport({ api: "/api/ai/chat" }) });
   const [input, setInput] = useState("");
   const busy = status === "submitted" || status === "streaming";
 
@@ -40,7 +43,9 @@ export default function AssistantChat({ model }: { model: string }) {
     <div className="card flex h-[calc(100vh-220px)] min-h-[30rem] flex-col">
       <div className="card-header">
         <h2 className="card-title inline-flex items-center gap-2"><Bot size={16} /> Equb assistant</h2>
-        <Badge tone="gold">AI · {model} · read-only</Badge>
+        <span title={`Primary model ${model}; automatically falls back to ${fallbackModel} when the free-tier quota is used up.`}>
+          <Badge tone="gold">AI · Gemini · read-only</Badge>
+        </span>
       </div>
       <div className="flex-1 space-y-4 overflow-y-auto p-5" aria-live="polite" data-testid="chat-log">
         {messages.length === 0 && (
@@ -63,7 +68,7 @@ export default function AssistantChat({ model }: { model: string }) {
                 if (part.type === "text") {
                   return (
                     <div key={i} className={`inline-block rounded-xl px-3.5 py-2.5 text-left text-[0.8125rem] leading-relaxed whitespace-pre-wrap ${m.role === "user" ? "bg-[var(--eq-navy)] text-white" : "bg-[#f4f2ec] text-[var(--eq-heading)]"}`}>
-                      {part.text}
+                      {m.role === "user" ? part.text : <MessageText text={part.text} />}
                     </div>
                   );
                 }
@@ -81,7 +86,7 @@ export default function AssistantChat({ model }: { model: string }) {
           </div>
         ))}
         {status === "submitted" && <p className="m-0 text-[0.75rem] text-[var(--eq-muted)]">Thinking…</p>}
-        {error && <p role="alert" className="field-error">The assistant could not answer: {error.message}</p>}
+        {error && <p role="alert" className="field-error">The assistant could not answer right now (the free AI quota may be used up for today). Please try again later.</p>}
       </div>
       <form
         className="flex gap-2 border-t border-[var(--eq-border)] p-3"

@@ -13,7 +13,7 @@ const poppins = Poppins({
 export const metadata: Metadata = {
   title: { default: "Equb — Traditional savings. Modern trust.", template: "%s · Equb" },
   description:
-    "Save together through Ethiopia's traditional Equb, with transparent Solana escrow, Chapa ETB payments and an AI assistant.",
+    "Save together through Ethiopia's traditional Equb, with transparent Solana escrow and an AI assistant.",
   applicationName: "Equb",
 };
 

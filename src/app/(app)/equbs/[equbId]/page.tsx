@@ -4,7 +4,6 @@ import PageHeader from "@/components/layout/PageHeader";
 import { Alert, Badge, DemoBadge, InsightList, Money, ProgressBar, StatusBadge, formatDate } from "@/components/ui";
 import AiSummaryCard from "@/components/ai/AiSummaryCard";
 import InviteCard from "@/components/equb/InviteCard";
-import EtbOrganizerActions from "@/components/equb/EtbOrganizerActions";
 import PayoutOrderEditor from "@/components/equb/PayoutOrderEditor";
 import SolanaEqubActions from "@/components/wallet/SolanaEqubActions";
 import { requireUser } from "@/lib/auth/session";
@@ -33,8 +32,7 @@ export default async function EqubDetailPage({
     throw e;
   });
   const { equb, access, activeMembers, currentRound } = d;
-  const isSolana = equb.paymentModel === "solana_spl";
-  const wallet = isSolana ? await getMyVerifiedWallet(user.id) : null;
+  const wallet = await getMyVerifiedWallet(user.id);
   const pot = potPerRound(equb.contributionAmount, equb.maxMembers);
   const memberById = new Map(activeMembers.map((m) => [m.id, m]));
   const paidCount = currentRound?.contributions.filter((c) => c.status === "paid").length ?? 0;
@@ -43,7 +41,7 @@ export default async function EqubDetailPage({
   const walletOf = (userId: string) => d.memberWallets.find((w) => w.userId === userId)?.address;
   const totalConfirmed = equb.rounds.reduce((s, r) => s + r.confirmedAmount, 0n);
   const totalExpected = pot * BigInt(equb.maxMembers);
-  const solanaEqub = isSolana && equb.solanaAddress
+  const solanaEqub = equb.solanaAddress
     ? { id: equb.id, solanaAddress: equb.solanaAddress, mint: equb.solanaMint!, currentRound: equb.currentRound }
     : null;
 
@@ -61,13 +59,13 @@ export default async function EqubDetailPage({
         breadcrumbs={[{ label: "My Equbs", href: "/equbs" }, { label: equb.name }]}
         actions={
           <>
-            <Badge tone={isSolana ? "gold" : "info"}>{isSolana ? "Solana escrow · EQUSD devnet" : "Chapa · ETB"}</Badge>
+            <Badge tone="gold">Solana escrow · EQUSD devnet</Badge>
             <StatusBadge status={equb.status} />
           </>
         }
       />
 
-      {sp.created && <div className="mb-4"><Alert tone="success">Equb created.{isSolana ? " Next: sign the transaction below to create it on Solana devnet." : " Share the invite code with your members."}</Alert></div>}
+      {sp.created && <div className="mb-4"><Alert tone="success">Equb created. Next: sign the transaction below to create it on Solana devnet.</Alert></div>}
       {sp.joined && <div className="mb-4"><Alert tone="success">You joined {equb.name}.</Alert></div>}
 
       {/* Key figures */}
@@ -106,9 +104,7 @@ export default async function EqubDetailPage({
               <div className="card-body space-y-4">
                 <ProgressBar value={activeMembers.length} max={equb.maxMembers} label="Seats filled" />
                 <PayoutOrderEditor
-                  equbId={equb.id}
                   editable={access.isOrganizer}
-                  model={equb.paymentModel}
                   members={activeMembers.map((m) => ({ id: m.id, name: m.user.fullName, wallet: m.walletAddress }))}
                   solanaEqub={solanaEqub}
                   verifiedWallet={wallet?.address ?? null}
@@ -116,10 +112,8 @@ export default async function EqubDetailPage({
                 {access.isOrganizer && (
                   activeMembers.length < equb.maxMembers ? (
                     <Alert tone="info">Start becomes available when all {equb.maxMembers} seats are filled.</Alert>
-                  ) : isSolana ? (
-                    solanaEqub && wallet && <SolanaEqubActions mode="start" equb={solanaEqub} verifiedWallet={wallet.address} />
                   ) : (
-                    <EtbOrganizerActions mode="start" equbId={equb.id} />
+                    solanaEqub && wallet && <SolanaEqubActions mode="start" equb={solanaEqub} verifiedWallet={wallet.address} />
                   )
                 )}
               </div>
@@ -149,7 +143,7 @@ export default async function EqubDetailPage({
                             <td className="text-[0.75rem]">
                               {proof?.solanaSignature ? (
                                 <a href={explorerTxUrl(proof.solanaSignature)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[var(--eq-primary)]">{shortAddress(proof.solanaSignature, 5)} <ExternalLink size={11} /></a>
-                              ) : proof ? <span className="inline-flex items-center gap-1 text-[var(--eq-muted)]"><ShieldCheck size={12} /> Chapa verified</span> : "—"}
+                              ) : proof ? <span className="inline-flex items-center gap-1 text-[var(--eq-muted)]"><ShieldCheck size={12} /> Verified</span> : "—"}
                             </td>
                           </tr>
                         );
@@ -159,32 +153,22 @@ export default async function EqubDetailPage({
                 </div>
 
                 {myContribution && myContribution.status !== "paid" && (
-                  isSolana ? (
-                    solanaEqub && wallet ? (
-                      <SolanaEqubActions mode="contribute" equb={solanaEqub} verifiedWallet={wallet.address} amount={equb.contributionAmount.toString()} />
-                    ) : <Link href="/settings#wallet" className="btn btn-primary">Verify your wallet to contribute</Link>
-                  ) : (
-                    <Link href={`/contributions/${myContribution.id}/checkout`} className="btn btn-primary">Pay <Money amount={myContribution.amount} currency="ETB" /> with Chapa</Link>
-                  )
+                  solanaEqub && wallet ? (
+                    <SolanaEqubActions mode="contribute" equb={solanaEqub} verifiedWallet={wallet.address} amount={equb.contributionAmount.toString()} />
+                  ) : <Link href="/settings#wallet" className="btn btn-primary">Verify your wallet to contribute</Link>
                 )}
 
                 {currentRound.status === "payout_ready" && (
-                  isSolana ? (
-                    solanaEqub && wallet && access.isMember ? (
-                      <SolanaEqubActions mode="payout" equb={solanaEqub} verifiedWallet={wallet.address} recipientWallet={memberById.get(currentRound.recipientMemberId)?.walletAddress ?? ""} />
-                    ) : <Alert tone="info">Fully funded. Any member can release the payout from their verified wallet.</Alert>
-                  ) : access.isOrganizer ? (
-                    <EtbOrganizerActions mode="payout" equbId={equb.id} roundNumber={currentRound.roundNumber} />
-                  ) : (
-                    <Alert tone="info">Fully funded. The organizer records the ETB payout once it has been transferred.</Alert>
-                  )
+                  solanaEqub && wallet && access.isMember ? (
+                    <SolanaEqubActions mode="payout" equb={solanaEqub} verifiedWallet={wallet.address} recipientWallet={memberById.get(currentRound.recipientMemberId)?.walletAddress ?? ""} />
+                  ) : <Alert tone="info">Fully funded. Any member can release the payout from their verified wallet.</Alert>
                 )}
               </div>
             </div>
           )}
 
           {/* Stalled-round safety valve (Solana): contributors reclaim their own deposit after deadline + grace. */}
-          {isSolana && solanaEqub && wallet && access.isMember && currentRound && myContribution?.status === "paid" &&
+          {solanaEqub && wallet && access.isMember && currentRound && myContribution?.status === "paid" &&
             ((equb.status === "active" && currentRound.status === "collecting" && roundOverdue) || equb.status === "cancelled") && (
             <div className="card">
               <div className="card-header"><h2 className="card-title">Round stalled — reclaim your deposit</h2></div>
@@ -216,8 +200,6 @@ export default async function EqubDetailPage({
                       <td className="text-[0.75rem]">
                         {r.payout?.solanaSignature ? (
                           <a href={explorerTxUrl(r.payout.solanaSignature)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[var(--eq-primary)]">On-chain {shortAddress(r.payout.solanaSignature, 4)} <ExternalLink size={11} /></a>
-                        ) : r.payout ? (
-                          <span title="Recorded by the organizer; not independently verified">Manual · ref {r.payout.reference}</span>
                         ) : "—"}
                       </td>
                     </tr>
@@ -233,7 +215,7 @@ export default async function EqubDetailPage({
               <div className="card-body space-y-3 text-[0.8125rem]">
                 {equb.description && <p className="m-0">{equb.description}</p>}
                 {equb.rules && <p className="m-0 whitespace-pre-line text-[var(--eq-text)]">{equb.rules}</p>}
-                <p className="m-0 text-[0.75rem] text-[var(--eq-muted)]">Grace period: {equb.graceDays} day(s). {isSolana ? "Financial rules are enforced by the Solana program and cannot be changed after start." : "Financial rules are locked by the app after start."}</p>
+                <p className="m-0 text-[0.75rem] text-[var(--eq-muted)]">Grace period: {equb.graceDays} day(s). Financial rules are enforced by the Solana program and cannot be changed after start.</p>
               </div>
             </div>
           )}
@@ -246,7 +228,6 @@ export default async function EqubDetailPage({
           </div>
           <AiSummaryCard scope={{ kind: "equb", equbId: equb.id }} />
           {access.isOrganizer && equb.status === "open" && <InviteCard code={equb.inviteCode} />}
-          {isSolana && (
             <div className="card">
               <div className="card-header"><h2 className="card-title inline-flex items-center gap-1.5"><Link2 size={15} /> On-chain</h2><Badge tone="gold">{publicSolanaConfig.cluster}</Badge></div>
               <div className="card-body space-y-2 text-[0.75rem]">
@@ -261,7 +242,6 @@ export default async function EqubDetailPage({
                 <p className="m-0 pt-1 text-[0.6875rem] text-[var(--eq-muted)]">The chain is the source of truth for this Equb. This page mirrors confirmed on-chain state.</p>
               </div>
             </div>
-          )}
           <div className="card">
             <div className="card-header"><h2 className="card-title">Members</h2></div>
             <ul className="m-0 list-none divide-y divide-[var(--eq-border)] p-0">
@@ -272,7 +252,7 @@ export default async function EqubDetailPage({
                     {m.user.fullName}
                     {m.userId === equb.organizerId && <span className="ml-1 text-[0.6875rem] text-[var(--eq-muted)]">· organizer</span>}
                   </span>
-                  {isSolana && (m.walletAddress ?? walletOf(m.userId)) && <span className="font-mono text-[0.6875rem] text-[var(--eq-muted)]">{shortAddress((m.walletAddress ?? walletOf(m.userId))!)}</span>}
+                  {(m.walletAddress ?? walletOf(m.userId)) && <span className="font-mono text-[0.6875rem] text-[var(--eq-muted)]">{shortAddress((m.walletAddress ?? walletOf(m.userId))!)}</span>}
                 </li>
               ))}
             </ul>

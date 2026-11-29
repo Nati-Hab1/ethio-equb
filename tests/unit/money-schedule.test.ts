@@ -4,34 +4,34 @@ import { buildSchedule, isOverdue, roundStartDate } from "@/lib/equb/schedule";
 
 describe("money (bigint minor units)", () => {
   it("parses decimal strings exactly", () => {
-    expect(parseAmount("1000", "ETB")).toBe(100_000n);
-    expect(parseAmount("1,000.5", "ETB")).toBe(100_050n);
-    expect(parseAmount("0.1", "ETB")).toBe(10n);
+    expect(parseAmount("1000", "EQUSD")).toBe(1_000_000_000n);
+    expect(parseAmount("1,000.5", "EQUSD")).toBe(1_000_500_000n);
+    expect(parseAmount("0.1", "EQUSD")).toBe(100_000n);
     expect(parseAmount("25.123456", "EQUSD")).toBe(25_123_456n);
-    expect(parseAmount(100, "ETB")).toBe(10_000n); // Chapa returns numbers
-    expect(parseAmount("100.00", "ETB")).toBe(10_000n);
-    expect(parseAmount("100.000", "ETB")).toBe(10_000n); // trailing zeros beyond precision ok
+    expect(parseAmount(100, "EQUSD")).toBe(100_000_000n);
+    expect(parseAmount("100.00", "EQUSD")).toBe(100_000_000n);
+    expect(parseAmount("1.50000000", "EQUSD")).toBe(1_500_000n); // trailing zeros beyond precision ok
   });
 
   it("rejects invalid or over-precise amounts", () => {
-    expect(() => parseAmount("abc", "ETB")).toThrow();
-    expect(() => parseAmount("-5", "ETB")).toThrow();
-    expect(() => parseAmount("1.005", "ETB")).toThrow();
-    expect(() => parseAmount("1e3", "ETB")).toThrow();
+    expect(() => parseAmount("abc", "EQUSD")).toThrow();
+    expect(() => parseAmount("-5", "EQUSD")).toThrow();
+    expect(() => parseAmount("1.0000005", "EQUSD")).toThrow();
+    expect(() => parseAmount("1e3", "EQUSD")).toThrow();
   });
 
   it("does not suffer float rounding (0.1 + 0.2)", () => {
-    expect(parseAmount("0.1", "ETB") + parseAmount("0.2", "ETB")).toBe(parseAmount("0.3", "ETB"));
+    expect(parseAmount("0.1", "EQUSD") + parseAmount("0.2", "EQUSD")).toBe(parseAmount("0.3", "EQUSD"));
   });
 
   it("formats and serialises", () => {
-    expect(toDecimalString(100_050n, "ETB")).toBe("1000.50");
-    expect(formatMoney(500_000_000n, "ETB")).toBe("5,000,000.00 ETB");
+    expect(toDecimalString(1_000_500_000n, "EQUSD")).toBe("1000.500000");
+    expect(formatMoney(5_000_000_000_000n, "EQUSD")).toBe("5,000,000.00 EQUSD");
     expect(formatMoney(25_500_000n, "EQUSD")).toBe("25.50 EQUSD");
   });
 
   it("computes the pot per round", () => {
-    expect(potPerRound(100_000n, 5)).toBe(500_000n); // 5 x 1,000 ETB = 5,000 ETB
+    expect(potPerRound(25_000_000n, 4)).toBe(100_000_000n); // 4 x 25 EQUSD = 100 EQUSD
     expect(() => potPerRound(1n, 1)).toThrow();
   });
 });

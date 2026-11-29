@@ -150,7 +150,7 @@ export async function getEqubDetail(equbId: string, user: User) {
   };
 }
 
-/** Dashboard aggregates. Amounts are grouped BY CURRENCY, never summed across currencies. */
+/** Dashboard aggregates for the signed-in user (amounts in EQUSD minor units). */
 export async function getDashboard(user: User) {
   const db = getDb();
   const list = await listMyEqubs(user);
@@ -178,7 +178,7 @@ export async function getDashboard(user: User) {
     .where(eq(equbMembers.userId, user.id))
     .orderBy(asc(contributions.dueDate));
 
-  const totals: Record<Currency, bigint> = { ETB: 0n, EQUSD: 0n };
+  const totals: Record<Currency, bigint> = { EQUSD: 0n };
   for (const c of myContributions) if (c.status === "paid") totals[c.currency] += c.amount;
 
   const upcoming = myContributions.filter(
@@ -204,14 +204,13 @@ export async function getDashboard(user: User) {
   const upcomingPayouts = myRounds.filter((r) => r.status !== "paid_out" && r.status !== "refunded");
 
   // Monthly paid contributions per currency for the chart (last 6 months).
-  const months: { key: string; label: string; ETB: bigint; EQUSD: bigint }[] = [];
+  const months: { key: string; label: string; EQUSD: bigint }[] = [];
   const now = new Date();
   for (let i = 5; i >= 0; i--) {
     const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
     months.push({
       key: `${d.getUTCFullYear()}-${d.getUTCMonth()}`,
       label: d.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }),
-      ETB: 0n,
       EQUSD: 0n,
     });
   }
@@ -250,10 +249,7 @@ export type TransactionRow = {
   roundNumber: number;
   amount: bigint;
   currency: Currency;
-  provider: "chapa" | "solana" | "manual";
   status: string;
-  reference: string | null;
-  providerReference: string | null;
   solanaSignature: string | null;
   paymentMethod: string | null;
   createdAt: Date;
@@ -272,10 +268,7 @@ export async function getTransactions(user: User, limit = 100): Promise<Transact
       roundNumber: rounds.roundNumber,
       amount: payments.amount,
       currency: payments.currency,
-      provider: payments.provider,
       status: payments.status,
-      txRef: payments.txRef,
-      providerReference: payments.providerReference,
       solanaSignature: payments.solanaSignature,
       paymentMethod: payments.paymentMethod,
       createdAt: payments.createdAt,
@@ -300,7 +293,6 @@ export async function getTransactions(user: User, limit = 100): Promise<Transact
       currency: payouts.currency,
       method: payouts.method,
       status: payouts.status,
-      reference: payouts.reference,
       solanaSignature: payouts.solanaSignature,
       createdAt: payouts.createdAt,
       completedAt: payouts.completedAt,
@@ -323,10 +315,7 @@ export async function getTransactions(user: User, limit = 100): Promise<Transact
       roundNumber: p.roundNumber,
       amount: p.amount,
       currency: p.currency,
-      provider: p.provider,
       status: p.status,
-      reference: p.provider === "chapa" ? p.txRef : null,
-      providerReference: p.providerReference,
       solanaSignature: p.solanaSignature,
       paymentMethod: p.paymentMethod,
       createdAt: p.createdAt,
@@ -341,10 +330,7 @@ export async function getTransactions(user: User, limit = 100): Promise<Transact
       roundNumber: o.roundNumber,
       amount: o.amount,
       currency: o.currency,
-      provider: (o.method === "solana_program" ? "solana" : "manual") as "solana" | "manual",
       status: o.status,
-      reference: o.reference,
-      providerReference: null,
       solanaSignature: o.solanaSignature,
       paymentMethod: o.method,
       createdAt: o.createdAt,

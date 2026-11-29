@@ -87,8 +87,7 @@ export default function Sidebar({ onNavigate, unreadCount = 0 }: { onNavigate?: 
         ))}
       </nav>
       <div className="border-t border-white/10 px-6 py-4 text-[0.6875rem] leading-relaxed text-[#7f8e9c]">
-        Hackathon prototype. Solana <strong className="text-white/80">devnet</strong> and Chapa{" "}
-        <strong className="text-white/80">test mode</strong> only — no real funds.
+        Hackathon prototype. Solana <strong className="text-white/80">devnet</strong> only — no real funds.
       </div>
     </aside>
   );

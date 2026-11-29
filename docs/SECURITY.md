@@ -1,6 +1,6 @@
 # Security
 
-> Equb is a **hackathon prototype**. It runs on Solana **devnet** and Chapa **test mode** only and must not be used with
+> Equb is a **hackathon prototype**. It runs on Solana **devnet** with a demo token only and must not be used with
 > real customer funds. Nothing here has been audited.
 
 ## Trust boundaries
@@ -9,10 +9,9 @@
 |---|---|---|
 | Browser / client input | **No** | Zod validation; amounts and recipients always from DB/chain; signatures are hints |
 | Clerk | Yes (identity) | server-side `auth()`; middleware gate |
-| Our server + Neon | Yes (ETB ledger, mirror) | service-layer authorization, DB constraints, transactions |
+| Our server + Neon | Yes (app data, chain mirror) | service-layer authorization, DB constraints, transactions |
 | Solana program | Yes (token Equb custody) | open-source Rust, tests; upgrade authority is a trust point (below) |
 | Solana RPC | Partially | reads confirmed data; config/PDA re-derivation; drift checks |
-| Chapa | Yes (ETB payment status) | always re-verified via API; webhooks HMAC-checked |
 | Gemini | **No** (output untrusted) | read-only tools, minimised data, no action capability |
 | Equb names/rules (user text) | **No** | escaped by React; wrapped as untrusted for the AI |
 
@@ -26,10 +25,8 @@
 | Wrong amount / fake token | amount from state; mint constrained | `WrongMint`, exact balance assertions |
 | Vault or Equb account substitution | `address = equb.vault`; PDA seeds + bump checks | `WrongVault` |
 | Forged "I paid" signature | server verifies tx program + PDA + events + vault delta | forged-hint test |
-| Fake Chapa success via redirect | verify API with status/amount/currency/ref checks | `evaluateChapaVerification` tests |
-| Forged webhook | HMAC-SHA256 constant-time; then re-verify | unit + E2E (401) |
-| Double payment / replays | unique refs, conditional updates, row locks, `duplicate` status | idempotency tests |
-| IDOR on Equbs/contributions/payments | membership/ownership checks; 404 for non-members | integration + E2E |
+| Double counting / replays | unique signatures, conditional updates, row locks; program rejects a 2nd contribution per round | idempotency + `AlreadyContributed` tests |
+| IDOR on Equbs | membership checks; 404 for non-members (pages, AI tools, sync) | integration + E2E |
 | Invite enumeration | 8-char CSPRNG codes, auth required, 30/min rate limit | — |
 | Wallet spoofing | signed single-use nonce, 10-min expiry, one account per wallet | ed25519 tests |
 | Prompt injection exfiltration | access decided in code; user text marked untrusted | AI access tests |
@@ -48,18 +45,19 @@ Checked arithmetic, signer checks (`Signer`, `has_one`), PDA seed validation, to
 
 ## Payment security
 
-Hosted checkout (no card/PIN data touches our servers); secret key server-only; verification before settlement;
-idempotent settlement; duplicate detection. See [Chapa README](../src/lib/payments/chapa/README.md).
+All value moves on Solana: amounts come from program state, the program checks mint and vault, and the server records a
+contribution or payout only after verifying the confirmed transaction, the emitted event and the vault's token-balance
+delta. Settlement is idempotent (unique signatures). Wallet keys never touch our servers.
 
 ## AI security
 
 Read-only tools, per-request user binding, minimised context, untrusted-text wrapping, no scoring, labelled fallback,
-rate limiting. See [AI README](../src/lib/ai/README.md#safety-rules).
+rate limiting. Model output is rendered as text (a small Markdown subset turned into React elements), never as HTML. See [AI README](../src/lib/ai/README.md#safety-rules).
 
 ## Data privacy
 
 - Stored: name, email, avatar URL (from Clerk), verified wallet addresses, Equb records, payment references.
-- **Not stored**: private keys, seed phrases, card data, mobile-money PINs, Chapa checkout credentials.
+- **Not stored**: private keys, seed phrases, payment-card or mobile-money data.
 - **On-chain**: only public keys, amounts, round numbers. No names or emails are written to Solana.
 - Audit log metadata is non-sensitive (ids, references).
 - Other members are shown to group members by name (needed for transparency); the AI sees first names only.
@@ -69,8 +67,7 @@ rate limiting. See [AI README](../src/lib/ai/README.md#safety-rules).
 - **Program upgrade authority**: deployer wallet `BWbESPPNnkNQt9hrnjgfLY8CJBywekwphTj9vSgafGE8` (devnet). It could
   upgrade the program logic. Production: multisig or immutable after audit.
 - **EQUSD mint authority**: the same deployer (demo token; it has no value).
-- **App operators** (DB access) could alter ETB ledger rows; Solana Equb state can always be re-derived from chain.
-- **ETB organizer** records payouts manually: members must trust the organizer for ETB payouts (labelled in UI).
+- **App operators** (DB access) could alter mirror rows, but Equb money state can always be re-derived from the chain.
 
 ## Other measures
 
@@ -88,15 +85,13 @@ the repository; the program keypair lives in `anchor/target/deploy/` (ignored).
 - Not audited; no formal verification; no fuzzing of the program.
 - Social default risk: members who already collected can stop paying; only the stalled round is refundable.
 - Rate limiting is per instance; no WAF/bot protection configured.
-- No background reconciliation job for ETB payments that complete after the user leaves (webhook + manual check exist).
-- Chapa webhook's `chapa-signature` header form (HMAC of the secret) doesn't bind the payload — acceptable only because
-  webhooks merely trigger re-verification.
+- The Gemini free tier is heavily rate-limited (≈20 requests/day for the primary model); the app degrades to a lighter
+  model, then to rule-based text, but AI availability is not guaranteed.
 
 ## Before handling real money (not done)
 
 - Licensing/authorization with the National Bank of Ethiopia for collecting and pooling customer funds; legal review of
   rotating-savings regulation and consumer protection.
-- Chapa live merchant approval, KYC/AML processes, settlement and refund procedures; Transfers API for payouts.
-- Custody model for pooled ETB (trust account / licensed partner); reconciliation and accounting controls.
+- KYC/AML processes and any fiat on/off-ramp through a licensed provider; reconciliation and accounting controls.
 - Independent smart-contract audit; mainnet USDC or another regulated stablecoin; upgrade-authority governance.
 - Data-protection compliance (Ethiopia's Personal Data Protection Proclamation), retention policy, incident response.

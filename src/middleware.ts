@@ -2,8 +2,8 @@
  * Route protection (authentication gate). Authorization per Equb happens in
  * `src/lib/auth/authorization.ts` inside each server entry point.
  *
- * Public: landing page, Clerk sign-in/up, and the two Chapa server-to-server
- * endpoints (they authenticate with a webhook signature / re-verify with Chapa).
+ * Public: landing page and Clerk sign-in/up. API routes are not redirected; they
+ * return JSON 401s from their own `requireApiUser()` check.
  */
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 
@@ -11,8 +11,6 @@ const isPublicRoute = createRouteMatcher([
   "/",
   "/sign-in(.*)",
   "/sign-up(.*)",
-  "/api/payments/chapa/webhook",
-  "/api/payments/chapa/callback",
 ]);
 
 export default clerkMiddleware(async (auth, req) => {

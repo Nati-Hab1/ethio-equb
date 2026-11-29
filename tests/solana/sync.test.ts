@@ -66,7 +66,7 @@ describe("Solana Equb: chain -> server verification -> database", () => {
 
     const equb = await svc.createEqub(
       org.user,
-      createEqubSchema.parse({ name: "Devnet Circle", paymentModel: "solana_spl", contributionAmount: AMOUNT, frequency: "weekly", maxMembers: 3, startDate: "2026-12-01" }),
+      createEqubSchema.parse({ name: "Devnet Circle", contributionAmount: AMOUNT, frequency: "weekly", maxMembers: 3, startDate: "2026-12-01" }),
       org.kp.publicKey.toBase58(),
     );
     expect(equb.status).toBe("pending_chain");

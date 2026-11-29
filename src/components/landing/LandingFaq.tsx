@@ -6,10 +6,10 @@ import { ChevronDown } from "lucide-react";
 /** FAQ accordion (adapted from the Velzon FAQ component). */
 const faqs = [
   { q: "What is an Equb?", a: "An Equb (ዕቁብ) is a rotating savings group. Members contribute the same amount every period, and each period one member receives the whole pot, until everyone has received it once." },
-  { q: "Do I need a crypto wallet?", a: "No. Birr Equbs work with Chapa (telebirr, CBE Birr, cards). A Solana wallet such as Phantom or Solflare is only needed for Solana escrow Equbs." },
-  { q: "Can the organizer take the money?", a: "In a Solana Equb, no: contributions sit in a vault that only the Equb program controls, and it can only pay the scheduled member after everyone has paid. In a Birr Equb the money moves through Chapa and the organizer's payout is recorded in the app, so you still rely on the organizer for the transfer." },
+  { q: "Do I need a crypto wallet?", a: "You can sign in and look around without one. To create, join or contribute to an Equb you need a Solana wallet such as Phantom or Solflare, switched to Devnet. Signing in to Equb never asks for your seed phrase." },
+  { q: "Can the organizer take the money?", a: "No. Contributions sit in a vault that only the Equb program controls, and it can only pay the member scheduled for the round after everyone has paid. There is no instruction that lets the organizer withdraw." },
   { q: "What if someone doesn't pay?", a: "The round cannot pay out until everyone has contributed, and the app shows exactly who is outstanding. For Solana Equbs, if a round stalls past its deadline plus grace period, contributors of that round can reclaim their deposit. No system can force a member who already collected to keep paying." },
-  { q: "Is this real money?", a: "Not in this prototype. It runs on Solana devnet with a demo token (EQUSD) and Chapa test mode. Handling real funds would require licensing, merchant approval and a security audit." },
+  { q: "Is this real money?", a: "Not in this prototype. It runs on Solana devnet with a demo token (EQUSD) that has no value. Handling real funds would require licensing, an audited program and a regulated stablecoin." },
   { q: "What does the AI assistant see?", a: "Only your own Equb records, read-only. It cannot pay, sign, or change anything, and it is instructed never to judge members' trustworthiness." },
 ];
 

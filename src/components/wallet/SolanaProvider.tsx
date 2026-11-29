@@ -3,7 +3,7 @@
 /**
  * Solana wallet context. Phantom, Solflare and any Wallet Standard wallet are
  * discovered automatically, so no wallet-specific adapters are bundled.
- * Wallets are optional: browsing, ETB Equbs and the AI assistant work without one.
+ * A wallet is only needed to create, join or contribute; browsing and the AI assistant work without one.
  */
 import { useMemo } from "react";
 import { ConnectionProvider, WalletProvider } from "@solana/wallet-adapter-react";

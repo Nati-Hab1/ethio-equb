@@ -8,10 +8,9 @@ Themesbrand's Velzon admin theme). We kept its building blocks and replaced its 
 | [layout/](layout/) | `DashboardLayout`, `Sidebar`, `Header`, `Footer`, `PageHeader` | Velzon vertical layout, sidebar, topbar, page-title/breadcrumb — restyled and re-navigated |
 | [auth/](auth/) | `AuthShell`, `AuthBrand` | Velzon auth pages — now a two-column branded shell hosting Clerk |
 | [ui/](ui/index.tsx) | `Badge`, `StatusBadge`, `Money`, `StatCard`, `ProgressBar`, `EmptyState`, `InsightList`, `Alert` | Velzon `.card` primitives and stat widgets |
-| [equb/](equb/) | create form, join form, invite card, payout-order editor, ETB organizer actions, transaction table, chart | new (chart uses the template's `recharts`) |
-| [wallet/](wallet/) | `SolanaProvider`, `WalletVerification`, `useEqubProgram`, `SolanaEqubActions` | new |
-| [payments/](payments/) | Chapa checkout + status buttons | new |
-| [ai/](ai/) | `AssistantChat`, `AiSummaryCard` | new |
+| [equb/](equb/) | create form, join form, invite card, payout-order editor, transaction table, chart | new (chart uses the template's `recharts`) |
+| [wallet/](wallet/) | `SolanaProvider`, `WalletVerification`, `WalletBalances`, `useEqubProgram`, `SolanaEqubActions` | new |
+| [ai/](ai/) | `AssistantChat`, `MessageText` (safe Markdown subset), `AiSummaryCard` | new |
 | [landing/](landing/) | FAQ accordion | Velzon FAQ accordion |
 | [brand/](brand/EqubLogo.tsx) | Equb logo/mark | new (8 seats in a circle; gold seat = this round's recipient) |
 

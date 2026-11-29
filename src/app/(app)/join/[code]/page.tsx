@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { SearchX } from "lucide-react";
 import PageHeader from "@/components/layout/PageHeader";
 import { Alert, Badge, EmptyState, Money, StatusBadge, formatDate } from "@/components/ui";
-import JoinEtbButton from "@/components/equb/JoinEtbButton";
 import SolanaEqubActions from "@/components/wallet/SolanaEqubActions";
 import { requireUser } from "@/lib/auth/session";
 import { getInvitePreview } from "@/lib/equb/service";
@@ -37,7 +36,7 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
   const schedule = buildSchedule(equb.startDate > new Date() ? equb.startDate : new Date(), equb.frequency, seats);
   const full = active.length >= seats;
   const joinable = equb.status === "open" && !full;
-  const wallet = equb.paymentModel === "solana_spl" ? await getMyVerifiedWallet(user.id) : null;
+  const wallet = await getMyVerifiedWallet(user.id);
   const firstName = (n: string) => n.split(" ")[0];
 
   return (
@@ -50,7 +49,7 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
       />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="card lg:col-span-2">
-          <div className="card-header"><h2 className="card-title">Terms</h2><Badge tone={equb.paymentModel === "solana_spl" ? "gold" : "info"}>{equb.paymentModel === "solana_spl" ? "Solana escrow · EQUSD devnet" : "Chapa · ETB"}</Badge></div>
+          <div className="card-header"><h2 className="card-title">Terms</h2><Badge tone="gold">Solana escrow · EQUSD devnet</Badge></div>
           <div className="card-body space-y-4">
             {equb.description && <p className="m-0 text-[0.8125rem]">{equb.description}</p>}
             <dl className="m-0 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -95,14 +94,9 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
           <div className="card-body space-y-3">
             {!joinable ? (
               <Alert tone="warning">{full ? "This Equb is full." : equb.status === "pending_chain" ? "The organizer has not finished creating this Equb on Solana yet." : "This Equb has already started and is closed to new members."}</Alert>
-            ) : equb.paymentModel === "chapa_etb" ? (
-              <>
-                <p className="m-0 text-[0.8125rem]">You will pay each round in ETB through Chapa (telebirr, CBE Birr, cards). No crypto wallet needed.</p>
-                <JoinEtbButton code={equb.inviteCode} />
-              </>
             ) : (
               <>
-                <Alert tone="info">Solana Equbs record membership on-chain. You need a verified wallet holding EQUSD devnet tokens for contributions.</Alert>
+                <Alert tone="info">Membership is recorded on Solana. You need a verified wallet holding EQUSD devnet tokens for contributions.</Alert>
                 {!wallet ? (
                   <Link href="/settings#wallet" className="btn btn-primary w-full">Verify a wallet first</Link>
                 ) : (

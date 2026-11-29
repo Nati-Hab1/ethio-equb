@@ -2,20 +2,20 @@
  * Equb business logic (server-only). All writes that touch money state run in
  * a database transaction and use conditional updates so they are idempotent.
  *
- * Lifecycle
- *   ETB:    open ──start──▶ active ──(rounds)──▶ completed
- *   Solana: pending_chain ──initialize tx──▶ open ──start tx──▶ active ──▶ completed
- *           (Solana transitions are applied by `src/lib/solana/sync.ts` after
- *            reading chain state; the functions below that are ETB-only say so.)
+ * Lifecycle (every Equb settles on Solana)
+ *   pending_chain ──initialize tx──▶ open ──join txs──▶ open ──start tx──▶ active ──▶ completed
+ *   Transitions after creation are applied by `src/lib/solana/sync.ts` only after
+ *   it has read and verified chain state. This file holds the shared round engine
+ *   that sync calls; nothing here moves money.
  *
- * Round invariants (both models)
+ * Round invariants
  *   - Exactly N rounds for N members; round k pays member at payout_position k.
  *   - A round becomes `payout_ready` only when every contribution is `paid`.
  *   - A round has at most one payout (unique index on payouts.round_id).
  *   - The Equb advances only after the current round's payout is recorded.
  */
 import "server-only";
-import { and, asc, count, eq, inArray, ne, sql } from "drizzle-orm";
+import { and, asc, count, eq, ne, sql } from "drizzle-orm";
 import { getDb, type Database } from "@/lib/db/client";
 import {
   contributions,
@@ -33,7 +33,6 @@ import { formatMoney, potPerRound } from "@/lib/equb/money";
 import { buildSchedule } from "@/lib/equb/schedule";
 import { generateEqubSeed, generateInviteCode } from "@/lib/equb/invite";
 import { audit, memberUserIds, notify } from "@/lib/notifications/service";
-import { requireOrganizer } from "@/lib/auth/authorization";
 import type { createEqubSchema } from "@/lib/validation/schemas";
 import type { z } from "zod";
 
@@ -45,24 +44,19 @@ type CreateEqubParsed = z.output<typeof createEqubSchema>;
 // ------------------------------------------------------------------ create
 
 /**
- * Create an Equb.
- * - ETB: status `open`; the organizer is member #1.
- * - Solana: status `pending_chain`; the organizer must then sign
- *   `initialize_equb` + `join_equb` with their verified wallet. Membership is
- *   created by chain sync, never here.
+ * Create a Solana Equb in `pending_chain`. The organizer must then sign
+ * `initialize_equb` + `join_equb` with their verified wallet; membership and
+ * every later state change are created by chain sync, never here.
  */
 export async function createEqub(user: User, input: CreateEqubParsed, organizerWallet?: string): Promise<Equb> {
   const db = getDb();
-  if (input.paymentModel === "solana_spl" && !organizerWallet) {
-    throw new AppError("VALIDATION", "Verify a Solana wallet in Settings before creating a Solana Equb.");
+  if (!organizerWallet) {
+    throw new AppError("VALIDATION", "Verify a Solana wallet in Settings before creating an Equb.");
   }
   const mint = process.env.NEXT_PUBLIC_EQUB_TOKEN_MINT;
-  if (input.paymentModel === "solana_spl" && !mint) {
-    throw new AppError("NOT_CONFIGURED", "Solana token mint is not configured on this server.");
-  }
+  if (!mint) throw new AppError("NOT_CONFIGURED", "Solana token mint is not configured on this server.");
 
   return db.transaction(async (tx) => {
-    const isSolana = input.paymentModel === "solana_spl";
     const [equb] = await tx
       .insert(equbs)
       .values({
@@ -71,33 +65,29 @@ export async function createEqub(user: User, input: CreateEqubParsed, organizerW
         description: input.description,
         rules: input.rules,
         contributionAmount: input.contributionAmountMinor,
-        currency: input.currency,
-        paymentModel: input.paymentModel,
+        currency: "EQUSD",
+        paymentModel: "solana_spl",
         frequency: input.frequency,
         maxMembers: input.maxMembers,
         graceDays: input.graceDays,
         startDate: input.startDate,
-        status: isSolana ? "pending_chain" : "open",
+        status: "pending_chain",
         inviteCode: generateInviteCode(),
-        solanaEqubSeed: isSolana ? generateEqubSeed() : null,
-        solanaMint: isSolana ? mint! : null,
+        solanaEqubSeed: generateEqubSeed(),
+        solanaMint: mint,
       })
       .returning();
-
-    if (!isSolana) {
-      await tx.insert(equbMembers).values({ equbId: equb.id, userId: user.id, payoutPosition: 1 });
-    }
     await audit(tx, {
       actorUserId: user.id,
       equbId: equb.id,
       action: "equb.created",
-      metadata: { paymentModel: equb.paymentModel, maxMembers: equb.maxMembers },
+      metadata: { maxMembers: equb.maxMembers },
     });
     return equb;
   });
 }
 
-// ------------------------------------------------------------------ join (ETB)
+// ------------------------------------------------------------------ invite preview
 
 /** Public invite preview: only non-sensitive group terms, no member PII beyond first names. */
 export async function getInvitePreview(code: string) {
@@ -110,106 +100,10 @@ export async function getInvitePreview(code: string) {
   return equb;
 }
 
-/**
- * Join an ETB Equb by invite code.
- * Prevents: duplicates (unique index + check), full groups and started groups.
- * The Equb row is locked (`FOR UPDATE`) so two people cannot take the last seat.
- */
-export async function joinEtbEqub(user: User, code: string): Promise<Equb> {
-  const db = getDb();
-  return db.transaction(async (tx) => {
-    const [equb] = await tx.select().from(equbs).where(eq(equbs.inviteCode, code)).for("update");
-    if (!equb) throw new AppError("NOT_FOUND", "No Equb matches that invite code.");
-    if (equb.paymentModel !== "chapa_etb") {
-      throw new AppError("VALIDATION", "Solana Equbs are joined by signing a wallet transaction.");
-    }
-    if (equb.status !== "open") throw new AppError("CONFLICT", "This Equb has already started or closed.");
-
-    const existing = await tx.query.equbMembers.findFirst({
-      where: and(eq(equbMembers.equbId, equb.id), eq(equbMembers.userId, user.id)),
-    });
-    if (existing) throw new AppError("CONFLICT", "You are already a member of this Equb.");
-
-    const [{ n }] = await tx.select({ n: count() }).from(equbMembers).where(eq(equbMembers.equbId, equb.id));
-    if (n >= equb.maxMembers) throw new AppError("CONFLICT", "This Equb is full.");
-
-    await tx.insert(equbMembers).values({ equbId: equb.id, userId: user.id, payoutPosition: n + 1 });
-    await audit(tx, { actorUserId: user.id, equbId: equb.id, action: "member.joined", metadata: { position: n + 1 } });
-    await notify(tx, [equb.organizerId], {
-      type: "member_joined",
-      title: "New member joined",
-      message: `${user.fullName} joined ${equb.name} (${n + 1}/${equb.maxMembers}).`,
-      href: `/equbs/${equb.id}`,
-      dedupeKey: `joined:${equb.id}:${user.id}`,
-    });
-    return equb;
-  });
-}
-
-// ------------------------------------------------------------------ payout order (ETB)
+// ------------------------------------------------------------------ start (called by chain sync)
 
 /**
- * Organizer finalises payout order before start. Must be an exact permutation
- * of current members. Two-phase update avoids transient unique-index clashes.
- */
-export async function setEtbPayoutOrder(user: User, equbId: string, memberIds: string[]) {
-  const { equb } = await requireOrganizer(equbId, user);
-  if (equb.paymentModel !== "chapa_etb") {
-    throw new AppError("VALIDATION", "Solana payout order is changed with an on-chain transaction.");
-  }
-  if (equb.status !== "open") throw new AppError("CONFLICT", "Payout order is locked once the Equb starts.");
-  const db = getDb();
-  await db.transaction(async (tx) => {
-    const members = await tx.select().from(equbMembers).where(eq(equbMembers.equbId, equbId));
-    assertPermutation(
-      members.map((m) => m.id),
-      memberIds,
-    );
-    for (const m of members) {
-      await tx.update(equbMembers).set({ payoutPosition: -m.payoutPosition }).where(eq(equbMembers.id, m.id));
-    }
-    for (const [i, id] of memberIds.entries()) {
-      await tx.update(equbMembers).set({ payoutPosition: i + 1 }).where(eq(equbMembers.id, id));
-    }
-    await audit(tx, { actorUserId: user.id, equbId, action: "payout_order.updated", metadata: { memberIds } });
-  });
-}
-
-export function assertPermutation(current: string[], proposed: string[]) {
-  const a = [...current].sort();
-  const b = [...proposed].sort();
-  if (a.length !== b.length || a.some((v, i) => v !== b[i]) || new Set(proposed).size !== proposed.length) {
-    throw new AppError("VALIDATION", "Payout order must list every current member exactly once.");
-  }
-}
-
-// ------------------------------------------------------------------ start
-
-/** ETB start: organizer only, group must be full. Generates all rounds + obligations. */
-export async function startEtbEqub(user: User, equbId: string, now = new Date()) {
-  const { equb } = await requireOrganizer(equbId, user);
-  if (equb.paymentModel !== "chapa_etb") {
-    throw new AppError("VALIDATION", "Solana Equbs are started with an on-chain transaction.");
-  }
-  const db = getDb();
-  await db.transaction(async (tx) => {
-    const [locked] = await tx.select().from(equbs).where(eq(equbs.id, equbId)).for("update");
-    if (locked.status !== "open") throw new AppError("CONFLICT", "This Equb has already started.");
-    const members = await tx
-      .select()
-      .from(equbMembers)
-      .where(and(eq(equbMembers.equbId, equbId), eq(equbMembers.status, "active")))
-      .orderBy(asc(equbMembers.payoutPosition));
-    if (members.length !== locked.maxMembers) {
-      throw new AppError("CONFLICT", `Waiting for members: ${members.length}/${locked.maxMembers} joined.`);
-    }
-    await activateEqubRounds(tx, locked, members, now);
-    await audit(tx, { actorUserId: user.id, equbId, action: "equb.started", metadata: { members: members.length } });
-  });
-}
-
-/**
- * Shared by ETB start and Solana start-sync. Creates N rounds and N×N
+ * Called by chain sync when `start_equb` is confirmed. Creates N rounds and N×N
  * contribution obligations, sets round 1 to `collecting`, Equb to `active`.
  * Schedule starts at the configured start date, or now if that is in the past.
  */
@@ -262,7 +156,7 @@ export async function activateEqubRounds(tx: Tx, equb: Equb, members: EqubMember
 
 /**
  * Mark a contribution paid (idempotent). Callers MUST have verified the money
- * first (Chapa verify API or confirmed Solana transaction + account state).
+ * first (confirmed Solana transaction, program event and vault balance delta).
  *
  * Returns false if it was already paid (so callers can flag duplicates).
  * Rejects payments for any round other than the Equb's current round.
@@ -330,7 +224,7 @@ async function maybeMarkRoundReady(tx: Tx, round: Round, equb: Equb) {
 // ------------------------------------------------------------------ payouts
 
 /**
- * Record a round's payout and advance the Equb (shared by both models).
+ * Record a round's on-chain payout and advance the Equb (called by chain sync).
  * The unique index on payouts.round_id makes double payout impossible even
  * under concurrent requests.
  */
@@ -338,13 +232,7 @@ export async function recordPayoutAndAdvance(
   tx: Tx,
   equb: Equb,
   round: Round,
-  payout: {
-    method: "solana_program" | "manual_etb";
-    reference?: string;
-    solanaSignature?: string;
-    recordedByUserId?: string;
-    at: Date;
-  },
+  payout: { solanaSignature: string; at: Date },
 ) {
   if (round.status !== "payout_ready") {
     throw new AppError("CONFLICT", "Payout is only allowed once every contribution in the round is confirmed.");
@@ -357,11 +245,9 @@ export async function recordPayoutAndAdvance(
     recipientMemberId: round.recipientMemberId,
     amount: round.expectedAmount,
     currency: equb.currency,
-    method: payout.method,
-    reference: payout.reference,
+    method: "solana_program",
     solanaSignature: payout.solanaSignature,
     status: "completed",
-    recordedByUserId: payout.recordedByUserId,
     completedAt: payout.at,
   });
   await tx.update(rounds).set({ status: "paid_out" }).where(eq(rounds.id, round.id));
@@ -388,7 +274,7 @@ export async function recordPayoutAndAdvance(
   await notify(tx, everyone, {
     type: "payout_completed",
     title: `Round ${round.roundNumber} paid out`,
-    message: `${recipient?.user.fullName ?? "The scheduled member"} received ${formatMoney(round.expectedAmount, equb.currency)} from ${equb.name}${payout.method === "manual_etb" ? " (manually recorded by the organizer)" : " via the Solana escrow"}.`,
+    message: `${recipient?.user.fullName ?? "The scheduled member"} received ${formatMoney(round.expectedAmount, equb.currency)} from ${equb.name} via the Solana escrow.`,
     href: `/equbs/${equb.id}`,
     dedupeKey: `payout:${round.id}`,
   });
@@ -403,55 +289,11 @@ export async function recordPayoutAndAdvance(
   }
 }
 
-/**
- * ETB payouts are recorded manually by the organizer (Chapa Transfers needs a
- * funded, approved merchant account; see docs). This is clearly labelled as an
- * organizer attestation, NOT a verified transfer.
- */
-export async function recordManualEtbPayout(user: User, equbId: string, roundNumber: number, reference: string) {
-  const { equb } = await requireOrganizer(equbId, user);
-  if (equb.paymentModel !== "chapa_etb") {
-    throw new AppError("VALIDATION", "Solana payouts are released by the program, not recorded manually.");
-  }
-  const db = getDb();
-  await db.transaction(async (tx) => {
-    const [locked] = await tx.select().from(equbs).where(eq(equbs.id, equbId)).for("update");
-    if (locked.status !== "active") throw new AppError("CONFLICT", "This Equb is not active.");
-    const round = await tx.query.rounds.findFirst({
-      where: and(eq(rounds.equbId, equbId), eq(rounds.roundNumber, roundNumber)),
-    });
-    if (!round) throw new AppError("NOT_FOUND", "Round not found.");
-    await recordPayoutAndAdvance(tx, locked, round, {
-      method: "manual_etb",
-      reference,
-      recordedByUserId: user.id,
-      at: new Date(),
-    });
-    await audit(tx, {
-      actorUserId: user.id,
-      equbId,
-      action: "payout.manual_recorded",
-      metadata: { roundNumber, reference },
-    });
-  });
-}
-
-/** Contributions of the current round for a user (used by checkout). */
-export async function getContributionForCheckout(user: User, contributionId: string) {
-  const db = getDb();
-  const c = await db.query.contributions.findFirst({
-    where: eq(contributions.id, contributionId),
-    with: { member: true, round: true, equb: true },
-  });
-  // IDOR: a contribution that is not yours is "not found".
-  if (!c || c.member.userId !== user.id) throw new AppError("NOT_FOUND", "Contribution not found.");
-  return c;
-}
-
+/** Active members in payout order. */
 export async function listMemberIdsInOrder(equbId: string) {
   return getDb()
     .select({ id: equbMembers.id })
     .from(equbMembers)
-    .where(and(eq(equbMembers.equbId, equbId), inArray(equbMembers.status, ["active"])))
+    .where(and(eq(equbMembers.equbId, equbId), eq(equbMembers.status, "active")))
     .orderBy(asc(equbMembers.payoutPosition));
 }

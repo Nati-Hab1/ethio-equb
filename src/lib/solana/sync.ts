@@ -270,7 +270,7 @@ export async function syncEqubFromChain(user: User, equbId: string, hintSignatur
             continue;
           }
           [current] = await tx.select().from(equbs).where(eq(equbs.id, equbId));
-          await recordPayoutAndAdvance(tx, current, round, { method: "solana_program", solanaSignature: t.signature, at: t.blockTime });
+          await recordPayoutAndAdvance(tx, current, round, { solanaSignature: t.signature, at: t.blockTime });
           [current] = await tx.select().from(equbs).where(eq(equbs.id, equbId));
         }
 

@@ -5,7 +5,7 @@
  */
 import { expect, test, type Page } from "@playwright/test";
 import { setupClerkTestingToken } from "@clerk/testing/playwright";
-import { signIn } from "./helpers";
+import { signIn, verifyTestWallet } from "./helpers";
 
 const DIR = "docs/screenshots";
 const shot = (page: Page, path: string, fullPage = true) => page.screenshot({ path: `${DIR}/${path}`, fullPage, animations: "disabled" });
@@ -62,7 +62,7 @@ test("dashboard and lists", async ({ page }) => {
   await shot(page, "equb-management/my-equbs.png");
   await page.goto("/transactions");
   await settle(page);
-  await shot(page, "payments/transaction-history.png");
+  await shot(page, "solana/transaction-history.png");
   await page.goto("/notifications");
   await settle(page);
   await shot(page, "dashboard/notifications.png");
@@ -76,25 +76,29 @@ test("create and join flows", async ({ page }) => {
   await settle(page);
   await shot(page, "equb-management/create-equb-step1-details.png");
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByText("Ethiopian Birr via Chapa").click();
-  await page.getByLabel(/Contribution per member/).fill("1000");
-  await page.getByLabel(/Number of members/).fill("5");
+  await page.getByLabel(/Contribution per member/).fill("25");
+  await page.getByLabel(/Number of members/).fill("4");
   await settle(page);
   await shot(page, "equb-management/create-equb-step2-contributions.png");
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByText("5,000.00 ETB").first()).toBeVisible();
+  await expect(page.getByText("100.00 EQUSD").first()).toBeVisible();
   await settle(page);
   await shot(page, "equb-management/create-equb-step3-review.png");
   await page.goto("/join");
-  await page.getByLabel("Invite code").fill("9PZC9XVY");
+  await page.getByLabel("Invite code").fill("K7M2QX9P");
   await settle(page);
   await shot(page, "equb-management/join-equb.png", false);
 });
 
-test("open Equb: invite + payout order", async ({ page }) => {
-  await signIn(page);
-  await openEqub(page, "E2E Family Equb");
-  await shot(page, "equb-management/open-equb-invite-and-order.png");
+test("new Equb awaiting on-chain setup", async ({ page }) => {
+  // Uses the separate E2E account (its test Equbs) so the demo account stays uncluttered.
+  await signIn(page, "e2e");
+  await verifyTestWallet(page);
+  await page.goto("/equbs");
+  await page.getByRole("link", { name: /E2E Equb/ }).first().click();
+  await expect(page.getByRole("heading", { name: "Create on Solana" })).toBeVisible();
+  await settle(page);
+  await shot(page, "equb-management/equb-pending-chain.png");
 });
 
 test("Solana Equb on devnet", async ({ page }) => {
@@ -108,24 +112,32 @@ test("Solana Equb on devnet", async ({ page }) => {
   await page.locator("#wallet").screenshot({ path: `${DIR}/solana/wallet-verified.png` });
 });
 
-test("ETB Equb + Chapa checkout page", async ({ page }) => {
+test("AI assistant (real Gemini answers)", async ({ page }) => {
+  test.setTimeout(240_000);
   await signIn(page);
-  await openEqub(page, "Merkato Traders Equb");
-  await shot(page, "payments/etb-equb-dashboard.png");
-  await page.getByRole("link", { name: /with Chapa/ }).click();
-  await expect(page.getByRole("heading", { name: "Pay contribution" })).toBeVisible();
-  await settle(page);
-  await shot(page, "payments/contribution-checkout.png");
-});
-
-test("AI assistant", async ({ page }) => {
-  await signIn(page);
-  await page.goto("/assistant");
-  await settle(page);
-  await shot(page, "ai-assistant/ai-assistant-page.png", false);
-  await openEqub(page, "Merkato Traders Equb");
-  await page.getByTestId("ai-summary").getByText(/AI ·|Rule-based/).waitFor();
+  await page.goto("/dashboard");
+  await page.getByTestId("ai-summary").getByText(/AI ·|Rule-based/).waitFor({ timeout: 90_000 });
+  await page.getByTestId("ai-summary").screenshot({ path: `${DIR}/ai-assistant/dashboard-summary.png` });
+  await openEqub(page, "Bole Devnet Circle");
+  await page.getByTestId("ai-summary").getByText(/AI ·|Rule-based/).waitFor({ timeout: 90_000 });
   await page.getByTestId("ai-summary").screenshot({ path: `${DIR}/ai-assistant/equb-summary-card.png` });
+
+  for (const [file, question] of [
+    ["ai-chat-english.png", "Summarize my Bole Devnet Circle: who has paid this round, and when is my next contribution due?"],
+    ["ai-chat-amharic.png", "የሚቀጥለው ክፍያዬ መቼ ነው? በአማርኛ መልስ ስጠኝ።"],
+  ] as const) {
+    await page.goto("/assistant");
+    await page.getByLabel("Message").fill(question);
+    await page.getByRole("button", { name: "Send" }).click();
+    const log = page.getByTestId("chat-log");
+    // Wait for the assistant's streamed text (a second message bubble) to finish.
+    await expect(log.locator("div.whitespace-pre-wrap")).toHaveCount(2, { timeout: 120_000 });
+    await expect(page.getByRole("button", { name: "Send" })).toBeDisabled({ timeout: 5_000 }).catch(() => {});
+    await page.waitForFunction(() => !document.body.innerText.includes("Thinking…"), null, { timeout: 120_000 });
+    await page.waitForTimeout(4000);
+    await settle(page);
+    await shot(page, `ai-assistant/${file}`, false);
+  }
 });
 
 test("mobile app views", async ({ browser }) => {

@@ -3,27 +3,22 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp } from "lucide-react";
-import { setPayoutOrderAction } from "@/app/(app)/equbs/actions";
 import { useEqubProgram } from "@/components/wallet/useEqubProgram";
 
 type Member = { id: string; name: string; wallet: string | null };
 type SolanaEqub = { id: string; solanaAddress: string; mint: string; currentRound: number } | null;
 
 /**
- * Organizer reorders seats before start. ETB: server action. Solana: the
- * organizer's wallet signs `set_payout_order`; the server then syncs from chain.
+ * Organizer reorders seats before start: the organizer's wallet signs
+ * `set_payout_order` and the server then syncs the new order from chain.
  */
 export default function PayoutOrderEditor({
-  equbId,
   editable,
-  model,
   members,
   solanaEqub,
   verifiedWallet,
 }: {
-  equbId: string;
   editable: boolean;
-  model: "chapa_etb" | "solana_spl";
   members: Member[];
   solanaEqub: SolanaEqub;
   verifiedWallet: string | null;
@@ -46,13 +41,8 @@ export default function PayoutOrderEditor({
     start(async () => {
       setMsg(null);
       try {
-        if (model === "chapa_etb") {
-          const r = await setPayoutOrderAction(equbId, order.map((m) => m.id));
-          if (!r.ok) throw new Error(r.error);
-        } else {
-          if (!solanaEqub) throw new Error("Equb is not on-chain yet");
-          await program.setPayoutOrder(solanaEqub, order.map((m) => m.wallet ?? ""));
-        }
+        if (!solanaEqub) throw new Error("Equb is not on-chain yet");
+        await program.setPayoutOrder(solanaEqub, order.map((m) => m.wallet ?? ""));
         setMsg({ tone: "ok", text: "Payout order saved." });
         router.refresh();
       } catch (e) {
@@ -80,7 +70,7 @@ export default function PayoutOrderEditor({
       </ol>
       {editable && dirty && (
         <button type="button" className="btn btn-outline mt-3" onClick={save} disabled={pending}>
-          {pending ? "Saving…" : model === "solana_spl" ? "Save order on-chain" : "Save payout order"}
+          {pending ? "Saving…" : "Save order on-chain"}
         </button>
       )}
       {msg && <p role="status" className={msg.tone === "ok" ? "help" : "field-error"}>{msg.text}</p>}

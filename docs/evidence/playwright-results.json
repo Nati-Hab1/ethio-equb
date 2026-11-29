@@ -4,8 +4,9 @@
       "/home/nati/.nvm/versions/node/v24.22.0/bin/node",
       "/home/nati/Documents/repos/BookStore/node_modules/.bin/playwright",
       "test",
-      "tests/e2e/zz-mem.screenshots.spec.ts",
-      "--project=screenshots"
+      "--project=screenshots",
+      "-g",
+      "dashboard and lists|AI assistant|mobile app views"
     ],
     "configFile": "/home/nati/Documents/repos/BookStore/playwright.config.ts",
     "rootDir": "/home/nati/Documents/repos/BookStore/tests/e2e",
@@ -89,7 +90,7 @@
         "testMatch": {},
         "timeout": 120000,
         "use": {
-          "baseURL": "http://localhost:3100",
+          "baseURL": "http://localhost:3000",
           "trace": "retain-on-failure",
           "actionTimeout": 30000,
           "navigationTimeout": 60000,
@@ -162,16 +163,16 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 701,
+                  "duration": 761,
                   "errors": [],
                   "stdout": [
                     {
-                      "text": "[dotenv@17.2.2] injecting env (0) from .env.local,.env -- tip: 🔐 prevent building .env in docker: https://dotenvx.com/prebuild\n"
+                      "text": "[dotenv@17.2.2] injecting env (0) from .env.local,.env -- tip: 📡 version env with Radar: https://dotenvx.com/radar\n"
                     }
                   ],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-28T21:30:02.231Z",
+                  "startTime": "2026-11-28T23:53:39.426Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -187,19 +188,28 @@
       ]
     },
     {
-      "title": "zz-mem.screenshots.spec.ts",
-      "file": "zz-mem.screenshots.spec.ts",
+      "title": "screenshots.spec.ts",
+      "file": "screenshots.spec.ts",
       "column": 0,
       "line": 0,
       "specs": [
         {
-          "title": "load pages",
+          "title": "dashboard and lists",
           "ok": true,
           "tags": [],
           "tests": [
             {
               "timeout": 120000,
-              "annotations": [],
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/home/nati/Documents/repos/BookStore/tests/e2e/screenshots.spec.ts",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
               "expectedStatus": "passed",
               "projectId": "screenshots",
               "projectName": "screenshots",
@@ -208,22 +218,227 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 31242,
+                  "duration": 31507,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-28T21:30:03.235Z",
-                  "annotations": [],
+                  "startTime": "2026-11-28T23:53:40.538Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/home/nati/Documents/repos/BookStore/tests/e2e/screenshots.spec.ts",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                },
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 24614,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 1,
+                  "startTime": "2026-11-28T23:55:14.880Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/home/nati/Documents/repos/BookStore/tests/e2e/screenshots.spec.ts",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
                   "attachments": []
                 }
               ],
               "status": "expected"
             }
           ],
-          "id": "d7bc9b9a8f2bb7ec786f-8d11a884e6b80b115a1d",
-          "file": "zz-mem.screenshots.spec.ts",
-          "line": 3,
+          "id": "677a4938ef65bfc6a6e5-f3258312d9552ac5d195",
+          "file": "screenshots.spec.ts",
+          "line": 54,
+          "column": 1
+        },
+        {
+          "title": "AI assistant (real Gemini answers)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/home/nati/Documents/repos/BookStore/tests/e2e/screenshots.spec.ts",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "screenshots",
+              "projectName": "screenshots",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 62154,
+                  "error": {
+                    "message": "TimeoutError: locator.fill: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('Message')\u001b[22m\n",
+                    "stack": "TimeoutError: locator.fill: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('Message')\u001b[22m\n\n    at /home/nati/Documents/repos/BookStore/tests/e2e/screenshots.spec.ts:130:38",
+                    "location": {
+                      "file": "/home/nati/Documents/repos/BookStore/tests/e2e/screenshots.spec.ts",
+                      "column": 38,
+                      "line": 130
+                    },
+                    "snippet": " \u001b[90m 128 |\u001b[39m   ] \u001b[36mas\u001b[39m \u001b[36mconst\u001b[39m) {\n \u001b[90m 129 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgoto(\u001b[32m\"/assistant\"\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 130 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByLabel(\u001b[32m\"Message\"\u001b[39m)\u001b[33m.\u001b[39mfill(question)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                      \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 131 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m\"button\"\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m\"Send\"\u001b[39m })\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n \u001b[90m 132 |\u001b[39m     \u001b[36mconst\u001b[39m log \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mgetByTestId(\u001b[32m\"chat-log\"\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 133 |\u001b[39m     \u001b[90m// Wait for the assistant's streamed text (a second message bubble) to finish.\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/nati/Documents/repos/BookStore/tests/e2e/screenshots.spec.ts",
+                        "column": 38,
+                        "line": 130
+                      },
+                      "message": "TimeoutError: locator.fill: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('Message')\u001b[22m\n\n\n  128 |   ] as const) {\n  129 |     await page.goto(\"/assistant\");\n> 130 |     await page.getByLabel(\"Message\").fill(question);\n      |                                      ^\n  131 |     await page.getByRole(\"button\", { name: \"Send\" }).click();\n  132 |     const log = page.getByTestId(\"chat-log\");\n  133 |     // Wait for the assistant's streamed text (a second message bubble) to finish.\n    at /home/nati/Documents/repos/BookStore/tests/e2e/screenshots.spec.ts:130:38"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T23:54:12.110Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/home/nati/Documents/repos/BookStore/tests/e2e/screenshots.spec.ts",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/nati/Documents/repos/BookStore/test-results/screenshots-AI-assistant-real-Gemini-answers--screenshots/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/nati/Documents/repos/BookStore/test-results/screenshots-AI-assistant-real-Gemini-answers--screenshots/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/nati/Documents/repos/BookStore/tests/e2e/screenshots.spec.ts",
+                    "column": 38,
+                    "line": 130
+                  }
+                },
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 40496,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 1,
+                  "startTime": "2026-11-28T23:55:39.556Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/home/nati/Documents/repos/BookStore/tests/e2e/screenshots.spec.ts",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "flaky"
+            }
+          ],
+          "id": "677a4938ef65bfc6a6e5-d1cd1dd8c7863bd0d2be",
+          "file": "screenshots.spec.ts",
+          "line": 115,
+          "column": 1
+        },
+        {
+          "title": "mobile app views",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "/home/nati/Documents/repos/BookStore/tests/e2e/screenshots.spec.ts",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "screenshots",
+              "projectName": "screenshots",
+              "results": [
+                {
+                  "workerIndex": -1,
+                  "parallelIndex": -1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T23:55:14.555Z",
+                  "annotations": [],
+                  "attachments": []
+                },
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 17320,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 1,
+                  "startTime": "2026-11-28T23:56:20.062Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "/home/nati/Documents/repos/BookStore/tests/e2e/screenshots.spec.ts",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "677a4938ef65bfc6a6e5-8b71b183216baa5f9ab6",
+          "file": "screenshots.spec.ts",
+          "line": 143,
           "column": 1
         }
       ]
@@ -231,11 +446,11 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-11-28T21:30:01.899Z",
-    "duration": 32795.045999999995,
-    "expected": 2,
+    "startTime": "2026-11-28T23:53:39.094Z",
+    "duration": 178346.443,
+    "expected": 3,
     "skipped": 0,
     "unexpected": 0,
-    "flaky": 0
+    "flaky": 1
   }
 }

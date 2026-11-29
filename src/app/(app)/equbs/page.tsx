@@ -39,7 +39,7 @@ export default async function MyEqubsPage() {
                   <StatusBadge status={e.status} />
                 </div>
                 <div className="mb-3 flex flex-wrap gap-1.5">
-                  <Badge tone={e.paymentModel === "solana_spl" ? "gold" : "info"}>{e.paymentModel === "solana_spl" ? "Solana escrow" : "Chapa ETB"}</Badge>
+                  <Badge tone="gold">Solana escrow</Badge>
                   <Badge>{roleLabel[e.role]}</Badge>
                   {e.isDemo && <DemoBadge />}
                 </div>
